@@ -948,6 +948,7 @@ export class RTSUnit {
                 } else {
                     this._facePoint(this.buildTarget.x, this.buildTarget.z, dt);
                     animMode = 'build';
+                    const wasCompleted = this.buildTarget.completed;
                     const done = this.buildTarget.addBuildProgress(this.def.buildRate * dt);
                     this.gatherTimer += dt;
                     if (this.gatherTimer >= 0.65) {
@@ -957,7 +958,9 @@ export class RTSUnit {
                     }
                     if (done) {
                         const completedB = this.buildTarget;
-                        game.onBuildingCompleted(completedB);
+                        if (!wasCompleted) {
+                            game.onBuildingCompleted(completedB);
+                        }
                         this.buildTarget = null;
 
                         // AoE2 AKILLI ZİNCİRLEME İNŞAAT: Yakında başka yarım bina varsa köylü anında onu tamamlamaya geçer!

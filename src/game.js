@@ -1298,6 +1298,8 @@ export class RTSGame {
     }
 
     onBuildingCompleted(building) {
+        if (!building || building._completionNotified) return;
+        building._completionNotified = true;
         if (this.isLocalFaction(building.faction)) {
             this.ui.showNotification(`✅ ${building.def.name} inşası tamamlandı!`, 'success');
             this.ui.updateSelectionPanel(true);

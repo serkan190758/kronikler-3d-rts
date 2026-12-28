@@ -267,6 +267,13 @@ export class RTSUI {
     }
 
     showNotification(message, kind = 'info') {
+        if (!this._recentToasts) this._recentToasts = new Map();
+        const now = performance.now();
+        const key = `${kind}|${message}`;
+        const last = this._recentToasts.get(key) || 0;
+        if (now - last < 1800) return;
+        this._recentToasts.set(key, now);
+
         const div = document.createElement('div');
         div.className = `toast toast-${kind}`;
         div.textContent = message;
