@@ -693,7 +693,7 @@ export class RTSBuilding {
         if (!this.completed || !trains.includes(unitType)) return { ok: false, reason: 'Bu bina bu birimi üretemez.' };
         const uDef = UNIT_DEFS[unitType];
         if (factionState.age < uDef.age) return { ok: false, reason: `${AGES[uDef.age].name} gereklidir.` };
-        if (this.queue.length >= 5) return { ok: false, reason: 'Üretim kuyruğu dolu (Maks. 5).' };
+        if (this.queue.length >= 20) return { ok: false, reason: 'Üretim kuyruğu dolu (Maks. 20).' };
         const cost = getCivUnitCost(this.civId, unitType);
         if (!hasResources(factionState.resources, cost)) return { ok: false, reason: 'Yetersiz kaynak!' };
         spendResources(factionState.resources, cost);
