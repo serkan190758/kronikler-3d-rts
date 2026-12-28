@@ -1,0 +1,1434 @@
+{
+  "version": "v2_hd_360_uv",
+  "assets": {
+    "units/villager.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1110.3,
+      "uv_chroma": 33.8,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/swordsman.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1162.2,
+      "uv_chroma": 43.7,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/spearman.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1321.3,
+      "uv_chroma": 33.1,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/archer.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1262.5,
+      "uv_chroma": 56.0,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/knight.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1230.1,
+      "uv_chroma": 56.7,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 11,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/monk.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1061.6,
+      "uv_chroma": 34.9,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/ram.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1171.9,
+      "uv_chroma": 64.9,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 2,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/trebuchet.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1112.6,
+      "uv_chroma": 74.9,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 3,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/fishing_boat.glb": {
+      "status": "exact_hd_uv",
+      "faces": 21999,
+      "size_kb": 1274.0,
+      "uv_chroma": 63.5,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 3,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/transport_ship.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1281.1,
+      "uv_chroma": 47.9,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 3,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/galley.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1159.5,
+      "uv_chroma": 51.6,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 3,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/galleon.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1380.4,
+      "uv_chroma": 42.3,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 3,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/janissary.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1171.4,
+      "uv_chroma": 42.8,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/war_elephant.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1262.3,
+      "uv_chroma": 53.5,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 11,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/chukonu.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1355.5,
+      "uv_chroma": 52.2,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/teutonic_knight.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1081.7,
+      "uv_chroma": 7.7,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 13,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/tarkan.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1334.8,
+      "uv_chroma": 37.0,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 11,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "units/cataphract.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1281.7,
+      "uv_chroma": 74.4,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 11,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "nature/tree_oak.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 586.3,
+      "uv_chroma": 21.4,
+      "wave": "units_nature"
+    },
+    "nature/tree_pine.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 674.9,
+      "uv_chroma": 40.0,
+      "wave": "units_nature"
+    },
+    "nature/tree_cypress.glb": {
+      "status": "exact_hd_uv",
+      "faces": 17999,
+      "size_kb": 681.9,
+      "uv_chroma": 56.5,
+      "wave": "units_nature"
+    },
+    "nature/mine_gold.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 701.0,
+      "uv_chroma": 43.6,
+      "wave": "units_nature"
+    },
+    "nature/mine_stone.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 627.4,
+      "uv_chroma": 9.4,
+      "wave": "units_nature"
+    },
+    "nature/berry_bush.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 880.6,
+      "uv_chroma": 41.5,
+      "wave": "units_nature"
+    },
+    "nature/deer.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 947.4,
+      "uv_chroma": 58.8,
+      "wave": "units_nature",
+      "rigged": true,
+      "bones": 11,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Gather",
+        "Cast",
+        "Death"
+      ]
+    },
+    "nature/relic.glb": {
+      "status": "exact_hd_uv",
+      "faces": 18000,
+      "size_kb": 682.7,
+      "uv_chroma": 76.9,
+      "wave": "units_nature"
+    },
+    "buildings/common/farm.glb": {
+      "status": "exact_hd_uv",
+      "faces": 16000,
+      "size_kb": 580.2,
+      "uv_chroma": 66.0,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/mill_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 716.8,
+      "uv_chroma": 40.1,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/mill_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/mill_age2.glb",
+      "size_kb": 716.8,
+      "uv_chroma": 40.1
+    },
+    "buildings/common/mill_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/mill_age2.glb",
+      "size_kb": 716.8,
+      "uv_chroma": 40.1
+    },
+    "buildings/common/mill_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/mill_age2.glb",
+      "size_kb": 716.8,
+      "uv_chroma": 40.1
+    },
+    "buildings/common/lumbercamp_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 643.2,
+      "uv_chroma": 72.2,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/lumbercamp_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/lumbercamp_age2.glb",
+      "size_kb": 643.2,
+      "uv_chroma": 72.2
+    },
+    "buildings/common/lumbercamp_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/lumbercamp_age2.glb",
+      "size_kb": 643.2,
+      "uv_chroma": 72.2
+    },
+    "buildings/common/lumbercamp_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/lumbercamp_age2.glb",
+      "size_kb": 643.2,
+      "uv_chroma": 72.2
+    },
+    "buildings/common/miningcamp_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 724.9,
+      "uv_chroma": 59.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/miningcamp_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/miningcamp_age2.glb",
+      "size_kb": 724.9,
+      "uv_chroma": 59.9
+    },
+    "buildings/common/miningcamp_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/miningcamp_age2.glb",
+      "size_kb": 724.9,
+      "uv_chroma": 59.9
+    },
+    "buildings/common/miningcamp_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/miningcamp_age2.glb",
+      "size_kb": 724.9,
+      "uv_chroma": 59.9
+    },
+    "buildings/common/blacksmith_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 654.8,
+      "uv_chroma": 49.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/blacksmith_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/blacksmith_age2.glb",
+      "size_kb": 654.8,
+      "uv_chroma": 49.9
+    },
+    "buildings/common/blacksmith_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/blacksmith_age2.glb",
+      "size_kb": 654.8,
+      "uv_chroma": 49.9
+    },
+    "buildings/common/blacksmith_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/blacksmith_age2.glb",
+      "size_kb": 654.8,
+      "uv_chroma": 49.9
+    },
+    "buildings/common/market_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 712.2,
+      "uv_chroma": 47.6,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/market_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/market_age2.glb",
+      "size_kb": 712.2,
+      "uv_chroma": 47.6
+    },
+    "buildings/common/market_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/market_age2.glb",
+      "size_kb": 712.2,
+      "uv_chroma": 47.6
+    },
+    "buildings/common/market_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/market_age2.glb",
+      "size_kb": 712.2,
+      "uv_chroma": 47.6
+    },
+    "buildings/common/archery_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 656.7,
+      "uv_chroma": 61.3,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/archery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/archery_age2.glb",
+      "size_kb": 656.7,
+      "uv_chroma": 61.3
+    },
+    "buildings/common/archery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/archery_age2.glb",
+      "size_kb": 656.7,
+      "uv_chroma": 61.3
+    },
+    "buildings/common/archery_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/archery_age2.glb",
+      "size_kb": 656.7,
+      "uv_chroma": 61.3
+    },
+    "buildings/common/stable_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 645.6,
+      "uv_chroma": 66.4,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/stable_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/stable_age2.glb",
+      "size_kb": 645.6,
+      "uv_chroma": 66.4
+    },
+    "buildings/common/stable_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/stable_age2.glb",
+      "size_kb": 645.6,
+      "uv_chroma": 66.4
+    },
+    "buildings/common/stable_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/stable_age2.glb",
+      "size_kb": 645.6,
+      "uv_chroma": 66.4
+    },
+    "buildings/common/siege_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 717.1,
+      "uv_chroma": 55.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/siege_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/siege_age2.glb",
+      "size_kb": 717.1,
+      "uv_chroma": 55.9
+    },
+    "buildings/common/siege_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/siege_age2.glb",
+      "size_kb": 717.1,
+      "uv_chroma": 55.9
+    },
+    "buildings/common/siege_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/siege_age2.glb",
+      "size_kb": 717.1,
+      "uv_chroma": 55.9
+    },
+    "buildings/common/tower_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 718.5,
+      "uv_chroma": 39.1,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/tower_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/tower_age2.glb",
+      "size_kb": 718.5,
+      "uv_chroma": 39.1
+    },
+    "buildings/common/tower_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/tower_age2.glb",
+      "size_kb": 718.5,
+      "uv_chroma": 39.1
+    },
+    "buildings/common/tower_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/tower_age2.glb",
+      "size_kb": 718.5,
+      "uv_chroma": 39.1
+    },
+    "buildings/common/wall_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 636.8,
+      "uv_chroma": 18.8,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/wall_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/wall_age2.glb",
+      "size_kb": 636.8,
+      "uv_chroma": 18.8
+    },
+    "buildings/common/wall_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/wall_age2.glb",
+      "size_kb": 636.8,
+      "uv_chroma": 18.8
+    },
+    "buildings/common/wall_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/wall_age2.glb",
+      "size_kb": 636.8,
+      "uv_chroma": 18.8
+    },
+    "buildings/common/gate_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 690.0,
+      "uv_chroma": 31.3,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/gate_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/gate_age2.glb",
+      "size_kb": 690.0,
+      "uv_chroma": 31.3
+    },
+    "buildings/common/gate_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/gate_age2.glb",
+      "size_kb": 690.0,
+      "uv_chroma": 31.3
+    },
+    "buildings/common/gate_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/gate_age2.glb",
+      "size_kb": 690.0,
+      "uv_chroma": 31.3
+    },
+    "buildings/common/dock_age2.glb": {
+      "status": "exact_hd_uv",
+      "faces": 20000,
+      "size_kb": 655.5,
+      "uv_chroma": 67.4,
+      "wave": "common_maincivs"
+    },
+    "buildings/common/dock_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/dock_age2.glb",
+      "size_kb": 655.5,
+      "uv_chroma": 67.4
+    },
+    "buildings/common/dock_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/dock_age2.glb",
+      "size_kb": 655.5,
+      "uv_chroma": 67.4
+    },
+    "buildings/common/dock_age3.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/common/dock_age2.glb",
+      "size_kb": 655.5,
+      "uv_chroma": 67.4
+    },
+    "buildings/ottomans/towncenter_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 753.1,
+      "uv_chroma": 36.0,
+      "wave": "common_maincivs"
+    },
+    "buildings/ottomans/towncenter_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/towncenter_age3.glb",
+      "size_kb": 753.1,
+      "uv_chroma": 36.0
+    },
+    "buildings/ottomans/towncenter_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/towncenter_age3.glb",
+      "size_kb": 753.1,
+      "uv_chroma": 36.0
+    },
+    "buildings/ottomans/towncenter_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/towncenter_age3.glb",
+      "size_kb": 753.1,
+      "uv_chroma": 36.0
+    },
+    "buildings/ottomans/house_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 746.0,
+      "uv_chroma": 51.1,
+      "wave": "common_maincivs"
+    },
+    "buildings/ottomans/house_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/house_age3.glb",
+      "size_kb": 746.0,
+      "uv_chroma": 51.1
+    },
+    "buildings/ottomans/house_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/house_age3.glb",
+      "size_kb": 746.0,
+      "uv_chroma": 51.1
+    },
+    "buildings/ottomans/house_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/house_age3.glb",
+      "size_kb": 746.0,
+      "uv_chroma": 51.1
+    },
+    "buildings/ottomans/castle_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 782.8,
+      "uv_chroma": 51.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/ottomans/castle_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/castle_age3.glb",
+      "size_kb": 782.8,
+      "uv_chroma": 51.9
+    },
+    "buildings/ottomans/castle_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/castle_age3.glb",
+      "size_kb": 782.8,
+      "uv_chroma": 51.9
+    },
+    "buildings/ottomans/castle_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/castle_age3.glb",
+      "size_kb": 782.8,
+      "uv_chroma": 51.9
+    },
+    "buildings/ottomans/barracks_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 751.3,
+      "uv_chroma": 60.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/ottomans/barracks_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/barracks_age3.glb",
+      "size_kb": 751.3,
+      "uv_chroma": 60.9
+    },
+    "buildings/ottomans/barracks_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/barracks_age3.glb",
+      "size_kb": 751.3,
+      "uv_chroma": 60.9
+    },
+    "buildings/ottomans/barracks_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/barracks_age3.glb",
+      "size_kb": 751.3,
+      "uv_chroma": 60.9
+    },
+    "buildings/ottomans/monastery_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 702.3,
+      "uv_chroma": 35.4,
+      "wave": "common_maincivs"
+    },
+    "buildings/ottomans/monastery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/monastery_age3.glb",
+      "size_kb": 702.3,
+      "uv_chroma": 35.4
+    },
+    "buildings/ottomans/monastery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/monastery_age3.glb",
+      "size_kb": 702.3,
+      "uv_chroma": 35.4
+    },
+    "buildings/ottomans/monastery_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/ottomans/monastery_age3.glb",
+      "size_kb": 702.3,
+      "uv_chroma": 35.4
+    },
+    "buildings/persians/towncenter_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 845.7,
+      "uv_chroma": 75.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/persians/towncenter_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/towncenter_age3.glb",
+      "size_kb": 845.7,
+      "uv_chroma": 75.9
+    },
+    "buildings/persians/towncenter_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/towncenter_age3.glb",
+      "size_kb": 845.7,
+      "uv_chroma": 75.9
+    },
+    "buildings/persians/towncenter_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/towncenter_age3.glb",
+      "size_kb": 845.7,
+      "uv_chroma": 75.9
+    },
+    "buildings/persians/house_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 752.0,
+      "uv_chroma": 71.2,
+      "wave": "common_maincivs"
+    },
+    "buildings/persians/house_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/house_age3.glb",
+      "size_kb": 752.0,
+      "uv_chroma": 71.2
+    },
+    "buildings/persians/house_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/house_age3.glb",
+      "size_kb": 752.0,
+      "uv_chroma": 71.2
+    },
+    "buildings/persians/house_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/house_age3.glb",
+      "size_kb": 752.0,
+      "uv_chroma": 71.2
+    },
+    "buildings/persians/castle_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 789.3,
+      "uv_chroma": 79.7,
+      "wave": "common_maincivs"
+    },
+    "buildings/persians/castle_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/castle_age3.glb",
+      "size_kb": 789.3,
+      "uv_chroma": 79.7
+    },
+    "buildings/persians/castle_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/castle_age3.glb",
+      "size_kb": 789.3,
+      "uv_chroma": 79.7
+    },
+    "buildings/persians/castle_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/castle_age3.glb",
+      "size_kb": 789.3,
+      "uv_chroma": 79.7
+    },
+    "buildings/persians/barracks_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 742.1,
+      "uv_chroma": 80.0,
+      "wave": "common_maincivs"
+    },
+    "buildings/persians/barracks_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/barracks_age3.glb",
+      "size_kb": 742.1,
+      "uv_chroma": 80.0
+    },
+    "buildings/persians/barracks_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/barracks_age3.glb",
+      "size_kb": 742.1,
+      "uv_chroma": 80.0
+    },
+    "buildings/persians/barracks_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/barracks_age3.glb",
+      "size_kb": 742.1,
+      "uv_chroma": 80.0
+    },
+    "buildings/persians/monastery_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 746.5,
+      "uv_chroma": 56.9,
+      "wave": "common_maincivs"
+    },
+    "buildings/persians/monastery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/monastery_age3.glb",
+      "size_kb": 746.5,
+      "uv_chroma": 56.9
+    },
+    "buildings/persians/monastery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/monastery_age3.glb",
+      "size_kb": 746.5,
+      "uv_chroma": 56.9
+    },
+    "buildings/persians/monastery_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/persians/monastery_age3.glb",
+      "size_kb": 746.5,
+      "uv_chroma": 56.9
+    },
+    "buildings/chinese/towncenter_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 21999,
+      "size_kb": 774.4,
+      "uv_chroma": 65.1,
+      "wave": "other_civs"
+    },
+    "buildings/chinese/towncenter_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/towncenter_age3.glb",
+      "size_kb": 774.4,
+      "uv_chroma": 65.1
+    },
+    "buildings/chinese/towncenter_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/towncenter_age3.glb",
+      "size_kb": 774.4,
+      "uv_chroma": 65.1
+    },
+    "buildings/chinese/towncenter_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/towncenter_age3.glb",
+      "size_kb": 774.4,
+      "uv_chroma": 65.1
+    },
+    "buildings/chinese/house_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 737.3,
+      "uv_chroma": 60.0,
+      "wave": "other_civs"
+    },
+    "buildings/chinese/house_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/house_age3.glb",
+      "size_kb": 737.3,
+      "uv_chroma": 60.0
+    },
+    "buildings/chinese/house_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/house_age3.glb",
+      "size_kb": 737.3,
+      "uv_chroma": 60.0
+    },
+    "buildings/chinese/house_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/house_age3.glb",
+      "size_kb": 737.3,
+      "uv_chroma": 60.0
+    },
+    "buildings/chinese/castle_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 824.1,
+      "uv_chroma": 52.5,
+      "wave": "other_civs"
+    },
+    "buildings/chinese/castle_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/castle_age3.glb",
+      "size_kb": 824.1,
+      "uv_chroma": 52.5
+    },
+    "buildings/chinese/castle_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/castle_age3.glb",
+      "size_kb": 824.1,
+      "uv_chroma": 52.5
+    },
+    "buildings/chinese/castle_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/castle_age3.glb",
+      "size_kb": 824.1,
+      "uv_chroma": 52.5
+    },
+    "buildings/chinese/barracks_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 762.8,
+      "uv_chroma": 76.9,
+      "wave": "other_civs"
+    },
+    "buildings/chinese/barracks_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/barracks_age3.glb",
+      "size_kb": 762.8,
+      "uv_chroma": 76.9
+    },
+    "buildings/chinese/barracks_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/barracks_age3.glb",
+      "size_kb": 762.8,
+      "uv_chroma": 76.9
+    },
+    "buildings/chinese/barracks_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/barracks_age3.glb",
+      "size_kb": 762.8,
+      "uv_chroma": 76.9
+    },
+    "buildings/chinese/monastery_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 1138.2,
+      "uv_chroma": 124.1,
+      "wave": "other_civs"
+    },
+    "buildings/chinese/monastery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/monastery_age3.glb",
+      "size_kb": 1138.2,
+      "uv_chroma": 124.1
+    },
+    "buildings/chinese/monastery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/monastery_age3.glb",
+      "size_kb": 1138.2,
+      "uv_chroma": 124.1
+    },
+    "buildings/chinese/monastery_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/chinese/monastery_age3.glb",
+      "size_kb": 1138.2,
+      "uv_chroma": 124.1
+    },
+    "buildings/germans/towncenter_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 729.7,
+      "uv_chroma": 29.2,
+      "wave": "other_civs"
+    },
+    "buildings/germans/towncenter_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/towncenter_age3.glb",
+      "size_kb": 729.7,
+      "uv_chroma": 29.2
+    },
+    "buildings/germans/towncenter_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/towncenter_age3.glb",
+      "size_kb": 729.7,
+      "uv_chroma": 29.2
+    },
+    "buildings/germans/towncenter_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/towncenter_age3.glb",
+      "size_kb": 729.7,
+      "uv_chroma": 29.2
+    },
+    "buildings/germans/house_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 852.5,
+      "uv_chroma": 28.1,
+      "wave": "other_civs"
+    },
+    "buildings/germans/house_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/house_age3.glb",
+      "size_kb": 852.5,
+      "uv_chroma": 28.1
+    },
+    "buildings/germans/house_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/house_age3.glb",
+      "size_kb": 852.5,
+      "uv_chroma": 28.1
+    },
+    "buildings/germans/house_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/house_age3.glb",
+      "size_kb": 852.5,
+      "uv_chroma": 28.1
+    },
+    "buildings/germans/castle_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 748.2,
+      "uv_chroma": 34.3,
+      "wave": "other_civs"
+    },
+    "buildings/germans/castle_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/castle_age3.glb",
+      "size_kb": 748.2,
+      "uv_chroma": 34.3
+    },
+    "buildings/germans/castle_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/castle_age3.glb",
+      "size_kb": 748.2,
+      "uv_chroma": 34.3
+    },
+    "buildings/germans/castle_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/castle_age3.glb",
+      "size_kb": 748.2,
+      "uv_chroma": 34.3
+    },
+    "buildings/germans/barracks_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 776.6,
+      "uv_chroma": 28.0,
+      "wave": "other_civs"
+    },
+    "buildings/germans/barracks_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/barracks_age3.glb",
+      "size_kb": 776.6,
+      "uv_chroma": 28.0
+    },
+    "buildings/germans/barracks_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/barracks_age3.glb",
+      "size_kb": 776.6,
+      "uv_chroma": 28.0
+    },
+    "buildings/germans/barracks_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/barracks_age3.glb",
+      "size_kb": 776.6,
+      "uv_chroma": 28.0
+    },
+    "buildings/germans/monastery_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 697.2,
+      "uv_chroma": 36.2,
+      "wave": "other_civs"
+    },
+    "buildings/germans/monastery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/monastery_age3.glb",
+      "size_kb": 697.2,
+      "uv_chroma": 36.2
+    },
+    "buildings/germans/monastery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/monastery_age3.glb",
+      "size_kb": 697.2,
+      "uv_chroma": 36.2
+    },
+    "buildings/germans/monastery_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/germans/monastery_age3.glb",
+      "size_kb": 697.2,
+      "uv_chroma": 36.2
+    },
+    "buildings/huns/towncenter_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 853.1,
+      "uv_chroma": 63.9,
+      "wave": "other_civs"
+    },
+    "buildings/huns/towncenter_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/towncenter_age3.glb",
+      "size_kb": 853.1,
+      "uv_chroma": 63.9
+    },
+    "buildings/huns/towncenter_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/towncenter_age3.glb",
+      "size_kb": 853.1,
+      "uv_chroma": 63.9
+    },
+    "buildings/huns/towncenter_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/towncenter_age3.glb",
+      "size_kb": 853.1,
+      "uv_chroma": 63.9
+    },
+    "buildings/huns/house_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 757.6,
+      "uv_chroma": 56.2,
+      "wave": "other_civs"
+    },
+    "buildings/huns/house_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/house_age3.glb",
+      "size_kb": 757.6,
+      "uv_chroma": 56.2
+    },
+    "buildings/huns/house_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/house_age3.glb",
+      "size_kb": 757.6,
+      "uv_chroma": 56.2
+    },
+    "buildings/huns/house_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/house_age3.glb",
+      "size_kb": 757.6,
+      "uv_chroma": 56.2
+    },
+    "buildings/huns/castle_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 21999,
+      "size_kb": 788.7,
+      "uv_chroma": 41.8,
+      "wave": "other_civs"
+    },
+    "buildings/huns/castle_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/castle_age3.glb",
+      "size_kb": 788.7,
+      "uv_chroma": 41.8
+    },
+    "buildings/huns/castle_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/castle_age3.glb",
+      "size_kb": 788.7,
+      "uv_chroma": 41.8
+    },
+    "buildings/huns/castle_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/castle_age3.glb",
+      "size_kb": 788.7,
+      "uv_chroma": 41.8
+    },
+    "buildings/huns/barracks_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 689.2,
+      "uv_chroma": 45.2,
+      "wave": "other_civs"
+    },
+    "buildings/huns/barracks_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/barracks_age3.glb",
+      "size_kb": 689.2,
+      "uv_chroma": 45.2
+    },
+    "buildings/huns/barracks_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/barracks_age3.glb",
+      "size_kb": 689.2,
+      "uv_chroma": 45.2
+    },
+    "buildings/huns/barracks_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/barracks_age3.glb",
+      "size_kb": 689.2,
+      "uv_chroma": 45.2
+    },
+    "buildings/huns/monastery_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 778.3,
+      "uv_chroma": 82.1,
+      "wave": "other_civs"
+    },
+    "buildings/huns/monastery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/monastery_age3.glb",
+      "size_kb": 778.3,
+      "uv_chroma": 82.1
+    },
+    "buildings/huns/monastery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/monastery_age3.glb",
+      "size_kb": 778.3,
+      "uv_chroma": 82.1
+    },
+    "buildings/huns/monastery_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/huns/monastery_age3.glb",
+      "size_kb": 778.3,
+      "uv_chroma": 82.1
+    },
+    "buildings/byzantines/towncenter_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 761.6,
+      "uv_chroma": 61.4,
+      "wave": "other_civs"
+    },
+    "buildings/byzantines/towncenter_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/towncenter_age3.glb",
+      "size_kb": 761.6,
+      "uv_chroma": 61.4
+    },
+    "buildings/byzantines/towncenter_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/towncenter_age3.glb",
+      "size_kb": 761.6,
+      "uv_chroma": 61.4
+    },
+    "buildings/byzantines/towncenter_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/towncenter_age3.glb",
+      "size_kb": 761.6,
+      "uv_chroma": 61.4
+    },
+    "buildings/byzantines/house_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 733.4,
+      "uv_chroma": 57.5,
+      "wave": "other_civs"
+    },
+    "buildings/byzantines/house_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/house_age3.glb",
+      "size_kb": 733.4,
+      "uv_chroma": 57.5
+    },
+    "buildings/byzantines/house_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/house_age3.glb",
+      "size_kb": 733.4,
+      "uv_chroma": 57.5
+    },
+    "buildings/byzantines/house_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/house_age3.glb",
+      "size_kb": 733.4,
+      "uv_chroma": 57.5
+    },
+    "buildings/byzantines/castle_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 762.8,
+      "uv_chroma": 46.7,
+      "wave": "other_civs"
+    },
+    "buildings/byzantines/castle_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/castle_age3.glb",
+      "size_kb": 762.8,
+      "uv_chroma": 46.7
+    },
+    "buildings/byzantines/castle_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/castle_age3.glb",
+      "size_kb": 762.8,
+      "uv_chroma": 46.7
+    },
+    "buildings/byzantines/castle_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/castle_age3.glb",
+      "size_kb": 762.8,
+      "uv_chroma": 46.7
+    },
+    "buildings/byzantines/barracks_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 749.6,
+      "uv_chroma": 42.1,
+      "wave": "other_civs"
+    },
+    "buildings/byzantines/barracks_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/barracks_age3.glb",
+      "size_kb": 749.6,
+      "uv_chroma": 42.1
+    },
+    "buildings/byzantines/barracks_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/barracks_age3.glb",
+      "size_kb": 749.6,
+      "uv_chroma": 42.1
+    },
+    "buildings/byzantines/barracks_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/barracks_age3.glb",
+      "size_kb": 749.6,
+      "uv_chroma": 42.1
+    },
+    "buildings/byzantines/monastery_age3.glb": {
+      "status": "exact_hd_uv",
+      "faces": 22000,
+      "size_kb": 766.5,
+      "uv_chroma": 34.6,
+      "wave": "other_civs"
+    },
+    "buildings/byzantines/monastery_age0.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/monastery_age3.glb",
+      "size_kb": 766.5,
+      "uv_chroma": 34.6
+    },
+    "buildings/byzantines/monastery_age1.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/monastery_age3.glb",
+      "size_kb": 766.5,
+      "uv_chroma": 34.6
+    },
+    "buildings/byzantines/monastery_age2.glb": {
+      "status": "propagated_hd_uv",
+      "source": "buildings/byzantines/monastery_age3.glb",
+      "size_kb": 766.5,
+      "uv_chroma": 34.6
+    }
+  }
+}

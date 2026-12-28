@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="icon" type="image/png" href="../icons/icon-192.png">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <title>Kronikler: 3D Ortaçağ RTS</title>
+    <style>
+        :root {
+            --bg-panel: rgba(15, 20, 28, 0.88);
+            --border-gold: #9a7b3e;
+            --border-soft: rgba(154, 123, 62, 0.45);
+            --text-main: #f3efe6;
+            --text-muted: #b7b1a1;
+            --accent-gold: #eab308;
+            --accent-blue: #3b82f6;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #0d1117;
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: block;
+        }
+        html:fullscreen, body:fullscreen,
+        html:-webkit-full-screen, body:-webkit-full-screen {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0d1117;
+        }
+
+        #selection-box {
+            position: fixed;
+            display: none;
+            border: 1.5px solid #4ade80;
+            background: rgba(74, 222, 128, 0.16);
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        #hud {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            z-index: 20;
+        }
+
+        .panel {
+            pointer-events: auto;
+            background: rgba(13, 18, 26, 0.94);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 235, 180, 0.14);
+            contain: layout style;
+            transform: translateZ(0);
+        }
+
+        /* Üst Kaynak Barı */
+        #top-row {
+            position: relative;
+            z-index: 35;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .treaty-badge {
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: rgba(22, 101, 52, 0.45);
+            border: 1px solid #4ade80;
+            color: #bbf7d0;
+            font-variant-numeric: tabular-nums;
+        }
+        .treaty-badge.war-live {
+            background: rgba(127, 29, 29, 0.55);
+            border-color: #f87171;
+            color: #fecaca;
+        }
+
+        #top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 8px 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            flex-wrap: wrap;
+        }
+
+        .res-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .res-item span {
+            color: #fef3c7;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .age-badge {
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: rgba(154, 123, 62, 0.25);
+            border: 1px solid var(--border-gold);
+            color: #fde68a;
+        }
+
+        #top-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            font-size: 12.5px;
+        }
+
+        .mini-btn {
+            background: rgba(34, 43, 58, 0.9);
+            color: var(--text-main);
+            border: 1px solid var(--border-soft);
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .mini-btn:hover {
+            background: rgba(65, 80, 105, 0.95);
+            border-color: var(--accent-gold);
+        }
+        .mini-btn.alert-btn {
+            border-color: #f59e0b;
+            background: rgba(146, 64, 14, 0.78);
+            color: #fef3c7;
+        }
+        .mini-btn.active-mode {
+            border-color: #4ade80;
+            background: rgba(22, 101, 52, 0.85);
+            color: #dcfce7;
+        }
+        .cmd-btn.tech-btn {
+            border-color: #38bdf8;
+            background: linear-gradient(180deg, rgba(12, 74, 110, 0.82), rgba(15, 23, 42, 0.95));
+        }
+
+        /* Tablet / Android Sağ Kenar Dokunmatik Araç Çubuğu */
+        #touch-toolbar {
+            position: fixed;
+            right: max(12px, env(safe-area-inset-right));
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 6px;
+            z-index: 30;
+            pointer-events: auto;
+        }
+        .touch-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            background: rgba(25, 33, 46, 0.92);
+            border: 1.5px solid var(--border-soft);
+            color: var(--text-main);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .touch-btn.active-mode {
+            border-color: #4ade80;
+            background: rgba(22, 101, 52, 0.9);
+        }
+
+        #fps-val {
+            color: #86efac;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 0 4px;
+        }
+
+        #glb-badge {
+            color: #93c5fd;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 0 4px;
+        }
+
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 40%, #1c2433, #0a0e14);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            z-index: 100;
+            transition: opacity 0.35s ease;
+        }
+
+        /* AoE2 Tarihi İmparatorluk Seçim Lobisi */
+        #civ-lobby {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 20%, rgba(30, 41, 59, 0.97), rgba(7, 10, 16, 0.99));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 110;
+            padding: 14px;
+            overflow-y: auto;
+        }
+        .lobby-box {
+            width: min(980px, 96vw);
+            padding: 20px 24px;
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+        .lobby-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .lobby-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fde68a;
+            text-align: center;
+            flex: 1;
+            margin-bottom: 0;
+            letter-spacing: 0.3px;
+        }
+        .lobby-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        #player-civ-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .civ-card {
+            background: linear-gradient(180deg, rgba(28, 37, 52, 0.94), rgba(14, 20, 30, 0.96));
+            border: 1.5px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+        }
+        .civ-card:hover { border-color: var(--accent-gold); transform: translateY(-2px); }
+        .civ-card.selected {
+            border-color: #facc15;
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35), inset 0 0 18px rgba(250, 204, 21, 0.12);
+            background: linear-gradient(180deg, rgba(55, 45, 22, 0.92), rgba(24, 20, 14, 0.96));
+        }
+        .civ-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; color: #fef3c7; margin-bottom: 4px; }
+        .civ-flag { font-size: 20px; }
+        .civ-arch { font-size: 11px; color: #93c5fd; margin-bottom: 4px; }
+        .civ-unit { font-size: 11.5px; color: #fde68a; margin-bottom: 5px; }
+        .civ-bonuses { margin: 0; padding-left: 16px; font-size: 11px; color: #cbd5e1; line-height: 1.45; }
+        .lobby-settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+        }
+        /* 50 Harita Seçici & Canlı Topografik Mini-Harita Önizleme */
+        .map-picker-panel {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background: rgba(12, 18, 30, 0.78);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+        }
+        .map-picker-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .map-cat-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .map-cat-btn {
+            background: rgba(30, 41, 59, 0.9);
+            color: #cbd5e1;
+            border: 1px solid var(--border-soft);
+            border-radius: 5px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .map-cat-btn:hover { border-color: var(--accent-gold); color: #fef3c7; }
+        .map-cat-btn.active {
+            background: rgba(180, 83, 9, 0.78);
+            border-color: #facc15;
+            color: #fef9c3;
+        }
+        .map-tools {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        #map-search-input {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid var(--border-soft);
+            border-radius: 5px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            width: 145px;
+        }
+        .map-picker-body {
+            display: grid;
+            grid-template-columns: 1fr 240px;
+            gap: 10px;
+            align-items: stretch;
+        }
+        #map-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+            gap: 6px;
+            max-height: 224px;
+            overflow-y: auto;
+            padding-right: 4px;
+            align-content: start;
+        }
+        .map-chip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 7px;
+            background: rgba(20, 29, 44, 0.94);
+            border: 1.5px solid rgba(154, 123, 62, 0.34);
+            color: #e2e8f0;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.1s, border-color 0.12s, background 0.12s;
+        }
+        .map-chip:hover { border-color: var(--accent-gold); background: rgba(38, 52, 74, 0.96); transform: translateY(-1px); }
+        .map-chip.selected {
+            border-color: #facc15;
+            background: rgba(113, 63, 18, 0.58);
+            color: #fef3c7;
+            box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.5);
+        }
+        .map-chip-thumb {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 84px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: #141d2c;
+            object-fit: cover;
+            display: block;
+        }
+        .map-chip-label {
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+        .map-preview-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 7px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid var(--border-gold);
+            text-align: center;
+        }
+        #lobby-map-canvas {
+            width: 136px;
+            height: 136px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border-gold);
+            display: block;
+            cursor: zoom-in;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        #lobby-map-canvas:hover { transform: scale(1.03); border-color: #facc15; }
+        #lobby-map-title { font-size: 12.5px; font-weight: 700; color: #fde68a; }
+        #lobby-map-desc { font-size: 10.8px; color: #cbd5e1; line-height: 1.32; }
+        #lobby-map-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 10px; color: #93c5fd; }
+        .map-preview-actions {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+            margin-top: auto;
+        }
+        .map-preview-actions button {
+            flex: 1;
+            padding: 6px 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .map-mini-badge {
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        /* Tam Harita Resmi Modalı (2B Yüksek Çözünürlüklü Atlas) */
+        #map-image-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(4, 7, 13, 0.88);
+            z-index: 125;
+            padding: 14px;
+            pointer-events: auto;
+        }
+        .map-atlas-box {
+            width: min(620px, 95vw);
+            max-height: 94vh;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .map-atlas-head {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        #atlas-canvas {
+            width: min(440px, 84vw);
+            height: min(440px, 84vw);
+            border-radius: 8px;
+            border: 2px solid var(--border-gold);
+            cursor: crosshair;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            display: block;
+        }
+        .atlas-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 14px;
+            font-size: 11.5px;
+            color: #cbd5e1;
+        }
+        .atlas-footer {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-top: 1px solid var(--border-soft);
+            padding-top: 10px;
+        }
+        /* Canlı 3B Harita Gezinti Ekranı */
+        #map-explorer-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            z-index: 130;
+            background: #080d14;
+            pointer-events: auto;
+        }
+        #explorer-canvas-wrap {
+            position: absolute;
+            inset: 0;
+            cursor: grab;
+        }
+        #explorer-canvas-wrap:active { cursor: grabbing; }
+        #explorer-topbar {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 12px;
+            max-width: 96vw;
+        }
+        #explorer-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #fde68a;
+            padding: 0 6px;
+            white-space: nowrap;
+        }
+        #explorer-hint {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+            z-index: 10;
+            padding: 8px 12px;
+            font-size: 11.5px;
+            color: #e2e8f0;
+            max-width: min(360px, 60vw);
+            line-height: 1.45;
+        }
+        #explorer-minimap-box {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            z-index: 10;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        #explorer-minimap {
+            width: 152px;
+            height: 152px;
+            border-radius: 5px;
+            border: 1.5px solid var(--border-gold);
+            cursor: crosshair;
+            display: block;
+        }
+        /* Özel Harita, Arazi & Köy Tasarımcısı (Map Editor) */
+        #map-editor-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(6, 10, 18, 0.96);
+            z-index: 135;
+            padding: 10px;
+            pointer-events: auto;
+        }
+        .editor-shell {
+            width: min(1240px, 98vw);
+            height: min(94vh, 840px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 14px;
+            overflow: hidden;
+        }
+        .editor-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 8px;
+        }
+        .editor-body {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 280px 1fr 240px;
+            gap: 10px;
+        }
+        .editor-sidebar {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+        .ed-section {
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid var(--border-soft);
+            border-radius: 7px;
+            padding: 8px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .ed-sec-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #fde68a;
+            letter-spacing: 0.2px;
+        }
+        .ed-tool-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .ed-tool-grid button {
+            font-size: 11px;
+            padding: 5px 6px;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ed-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        .ed-field select, .ed-field input[type="text"] {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid var(--border-soft);
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 11.5px;
+        }
+        .editor-canvas-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(8, 13, 22, 0.9);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 8px;
+            min-height: 0;
+        }
+        #editor-canvas {
+            width: min(540px, 100%, 66vh);
+            height: min(540px, 100%, 66vh);
+            aspect-ratio: 1 / 1;
+            border-radius: 7px;
+            border: 2px solid var(--border-gold);
+            cursor: crosshair;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+            touch-action: none;
+        }
+        @media (max-width: 980px) {
+            .editor-body { grid-template-columns: 1fr; overflow-y: auto; }
+            .editor-sidebar { overflow-y: visible; }
+            #editor-canvas { width: min(360px, 86vw); height: min(360px, 86vw); }
+        }
+        @media (max-width: 720px) {
+            .map-picker-body { grid-template-columns: 1fr; }
+            #map-grid { max-height: 165px; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+            #explorer-minimap { width: 112px; height: 112px; }
+        }
+        .lobby-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fde68a;
+        }
+        .lobby-field select {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid var(--border-gold);
+            border-radius: 6px;
+            padding: 7px 9px;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+        #lobby-match-preview {
+            font-size: 12px;
+            color: #cbd5e1;
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px dashed var(--border-soft);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .lobby-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid var(--border-soft);
+            padding-top: 12px;
+        }
+        .enemy-picker { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #fecaca; }
+        #enemy-civ-select {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid var(--border-gold);
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+        #btn-start-match {
+            padding: 11px 28px;
+            font-size: 15px;
+            font-weight: 800;
+            background: linear-gradient(180deg, #eab308, #b45309);
+            border: 1.5px solid #fef08a;
+            color: #fff;
+            border-radius: 7px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(234, 179, 8, 0.35);
+        }
+        #btn-start-match:hover { filter: brightness(1.08); }
+
+        .loading-box {
+            width: min(420px, 88vw);
+            padding: 24px 28px;
+            text-align: center;
+        }
+
+        .loading-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        #loading-status {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .loading-track {
+            width: 100%;
+            height: 9px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #loading-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #d97706, #facc15);
+            transition: width 0.15s ease;
+        }
+
+        /* Bildirimler (Toast) — her zaman üst menünün ALTINDA kalır, yerleşimi zıplatmaz! */
+        #toast-container {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--border-gold);
+            color: #fef3c7;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            transition: opacity 0.35s;
+        }
+        .toast-warn { border-color: #f59e0b; color: #fde68a; }
+        .toast-danger { border-color: #ef4444; background: rgba(127, 29, 29, 0.92); color: #fecaca; }
+        .toast-success { border-color: #22c55e; color: #bbf7d0; }
+
+        /* Alt Satır: Sol Seçim/Komut Paneli + Sağ Mini Harita */
+        #bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        #left-hud {
+            display: flex;
+            gap: 12px;
+            padding: 10px 14px;
+            min-width: 470px;
+            max-width: 720px;
+            height: 172px;
+            align-items: stretch;
+            overflow: hidden;
+        }
+
+        #selection-card {
+            width: 220px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-right: 1px solid var(--border-soft);
+            padding-right: 12px;
+        }
+
+        .sel-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #selection-portrait {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: radial-gradient(circle at 30% 30%, #2b384d, #111827);
+            border: 1.5px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        #selection-title {
+            font-weight: 700;
+            font-size: 14.5px;
+            color: #fef3c7;
+        }
+
+        #selection-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        #selection-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            font-size: 11.5px;
+            color: #d6d3d1;
+            margin-top: 2px;
+        }
+
+        #production-queue {
+            display: none;
+            margin-top: auto;
+        }
+
+        .queue-label {
+            font-size: 11px;
+            color: #fde68a;
+            margin-bottom: 3px;
+        }
+
+        .queue-bar {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .queue-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #eab308, #facc15);
+            transition: width 0.1s linear;
+        }
+
+        /* Komut / İnşa Butonları Izgarası */
+        #action-buttons {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            gap: 6px;
+            align-content: start;
+            max-height: 155px;
+            overflow-y: auto;
+        }
+
+        .cmd-btn {
+            background: linear-gradient(180deg, rgba(35, 45, 62, 0.95), rgba(20, 27, 39, 0.95));
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            color: var(--text-main);
+            padding: 6px 7px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.15s, background 0.15s;
+        }
+
+        .cmd-btn:hover {
+            border-color: var(--accent-gold);
+            background: linear-gradient(180deg, rgba(55, 68, 92, 0.98), rgba(30, 40, 56, 0.98));
+        }
+        .cmd-btn:active { transform: scale(0.97); }
+        .cmd-btn.active { border-color: #4ade80; box-shadow: inset 0 0 0 1px #4ade80; }
+        .cmd-btn.age-btn { border-color: #eab308; background: linear-gradient(180deg, rgba(113, 63, 18, 0.78), rgba(66, 32, 6, 0.9)); }
+        .cmd-btn.locked, .cmd-btn.insufficient { opacity: 0.56; }
+
+        .cmd-head {
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cmd-cost {
+            font-size: 10px;
+            color: #cbd5e1;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Sağ Alt Mini Harita */
+        #minimap-panel {
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        #minimap-canvas {
+            width: 176px;
+            height: 176px;
+            border-radius: 4px;
+            border: 1px solid var(--border-soft);
+            cursor: crosshair;
+            display: block;
+        }
+
+        .minimap-caption {
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        /* Zafer / Yenilgi Modalı */
+        #end-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 8, 14, 0.78);
+            z-index: 80;
+            pointer-events: auto;
+        }
+
+        .end-box {
+            max-width: 440px;
+            padding: 28px 32px;
+            text-align: center;
+        }
+
+        .end-box h2 {
+            margin: 0 0 10px;
+            color: #fde68a;
+        }
+
+        .end-box p {
+            color: #d6d3d1;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        #btn-restart {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #d97706, #b45309);
+            border: 1px solid #fde68a;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #mp-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 9, 16, 0.92);
+            z-index: 120;
+            padding: 12px;
+            pointer-events: auto;
+            overflow-y: auto;
+        }
+        .mp-box {
+            width: min(940px, 96vw);
+            max-height: 94vh;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .mp-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+        .mp-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .mp-card h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #fde68a;
+        }
+        .mp-input, .mp-select {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid var(--border-gold);
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 13px;
+            width: 100%;
+        }
+        .mp-code-pill {
+            font-family: ui-monospace, SFMono-Regular, monospace;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fef08a;
+            background: rgba(180, 83, 9, 0.35);
+            border: 1.5px solid #facc15;
+            border-radius: 7px;
+            padding: 4px 12px;
+        }
+        .mp-slot-row {
+            display: grid;
+            grid-template-columns: 34px 1.2fr 1.1fr 92px 86px 76px;
+            gap: 6px;
+            align-items: center;
+            padding: 6px 8px;
+            border-radius: 6px;
+            background: rgba(20, 29, 44, 0.9);
+            border: 1px solid rgba(154, 123, 62, 0.28);
+            font-size: 12px;
+        }
+        .mp-slot-row.is-me {
+            border-color: #facc15;
+            background: rgba(113, 63, 18, 0.32);
+        }
+        .mp-room-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-soft);
+        }
+        #mp-lobby-chat-log, #mp-chat-log {
+            height: 112px;
+            overflow-y: auto;
+            background: rgba(8, 12, 20, 0.88);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+        #mp-scoreboard {
+            position: fixed;
+            top: 64px;
+            right: 68px;
+            width: 265px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 9px 10px;
+            z-index: 32;
+            font-size: 11.5px;
+        }
+        #mp-chat-panel {
+            position: fixed;
+            left: 14px;
+            bottom: 194px;
+            width: min(320px, 78vw);
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 10px;
+            z-index: 33;
+        }
+        @media (max-width: 720px) {
+            .mp-slot-row { grid-template-columns: 28px 1fr 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            #hud { padding: 6px; }
+            #top-bar { gap: 8px; padding: 6px 10px; font-size: 12px; }
+            #top-controls { gap: 4px; padding: 4px 6px; }
+            .mini-btn { padding: 4px 7px; font-size: 11px; }
+            #left-hud { min-width: auto; max-width: calc(100vw - 148px); min-height: 124px; padding: 8px; flex-direction: column; gap: 6px; }
+            #selection-card { width: 100%; border-right: none; border-bottom: 1px solid var(--border-soft); padding-right: 0; padding-bottom: 6px; }
+            #action-buttons { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); max-height: 110px; }
+            #minimap-canvas { width: 116px; height: 116px; }
+            .touch-btn { width: 40px; height: 40px; font-size: 16px; }
+        }
+    </style>
+
+    <!-- Sıfır build gerektiren yerel Three.js r160 Import Map (harici CDN beklemeden anında açılır) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./vendor/three/three.module.min.js",
+                "three/addons/": "./vendor/three/addons/"
+            }
+        }
+    </script>
+    <link rel="modulepreload" href="lobby.js?v=hd9_smooth">
+    <link rel="modulepreload" href="config.js">
+    <link rel="modulepreload" href="maps.js">
+    <link rel="modulepreload" href="mapPreview.js">
+    <script src="./vendor/peerjs.min.js" defer></script>
+</head>
+<body>
+    <div id="civ-lobby">
+        <div class="panel lobby-box">
+            <div class="lobby-header-row">
+                <button id="btn-open-mp-top" type="button" class="mini-btn alert-btn" style="padding:7px 12px; font-size:12.5px; font-weight:800; white-space:nowrap;" title="2–8 Oyunculu Online Çok Oyunculu Oda Kur veya Katıl">🌐 Online (2–8)</button>
+                <div class="lobby-title">⚔️ Kronikler: 3D İmparatorluklar Çağı (HD UV + AI Animasyon)</div>
+                <button id="btn-lobby-top-fullscreen" type="button" class="mini-btn active-mode" style="padding:7px 12px; font-size:12.5px; font-weight:700; white-space:nowrap;" title="Tam Ekran Aç/Kapat (Alt+Enter)">⛶ Tam Ekran</button>
+            </div>
+            <div class="lobby-sub">Tam 2.6B Hunyuan3D-2 + 360° UV PBR • 6 İmparatorluk • 2–8 Oyuncu & Online Çok Oyunculu • 58 Harita × Ultra (400×400)</div>
+            <div id="player-civ-grid"><div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:12px;">İmparatorluklar yükleniyor...</div></div>
+            <div class="map-picker-panel">
+                <div class="map-picker-head">
+                    <div id="map-cat-tabs" class="map-cat-tabs"></div>
+                    <div class="map-tools">
+                        <select id="map-size-select" title="Harita Boyutu (Küçük → Ultra)" style="background:#1e293b;color:#fde68a;border:1px solid var(--border-gold);border-radius:5px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer;">
+                            <option value="small">📐 Küçük (140×140)</option>
+                            <option value="medium" selected>📐 Orta (160×160)</option>
+                            <option value="large">📐 Büyük (220×220)</option>
+                            <option value="huge">📐 Çok Büyük (300×300)</option>
+                            <option value="ultra">🌍 Ultra (400×400)</option>
+                        </select>
+                        <input id="map-search-input" type="text" placeholder="🔍 Harita ara (58+)..." autocomplete="off">
+                        <button id="btn-random-map" type="button" class="mini-btn" title="Haritalar arasından rastgele seç">🎲 Rastgele</button>
+                        <button id="btn-open-editor" type="button" class="mini-btn alert-btn" title="Kendi özgün haritanı, iklimini, dağ/nehir ve köyünü tasarla!">🛠️ Harita Oluştur</button>
+                    </div>
+                </div>
+                <div class="map-picker-body">
+                    <div id="map-grid"></div>
+                    <div class="map-preview-card">
+                        <canvas id="lobby-map-canvas" width="160" height="160" title="Tam harita resmini açmak için tıklayın"></canvas>
+                        <div id="lobby-map-title">🌉 İkiz Koylar & Üç Köprü</div>
+                        <div id="lobby-map-desc"></div>
+                        <div id="lobby-map-badges"></div>
+                        <div class="map-preview-actions">
+                            <button id="btn-open-atlas" type="button" class="mini-btn" title="Haritanın tam halini yüksek çözünürlüklü resim olarak incele">🖼️ Tam Resim</button>
+                            <button id="btn-open-explorer" type="button" class="mini-btn active-mode" title="Oyun başlamadan önce 3B haritada özgürce gezin">🧭 3B Gezin</button>
+                        </div>
+                        <div id="custom-map-actions" style="display:none; gap:5px; width:100%;">
+                            <button id="btn-edit-custom-map" type="button" class="mini-btn alert-btn" style="flex:1; padding:5px; font-size:10.5px;">✏️ Düzenle</button>
+                            <button id="btn-delete-custom-map" type="button" class="mini-btn" style="padding:5px 8px; font-size:10.5px; border-color:#ef4444; color:#fecaca;">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lobby-settings-grid">
+                <div class="lobby-field">
+                    <label for="player-count-select">⚔️ Oyuncu Sayısı (2–8)</label>
+                    <select id="player-count-select">
+                        <option value="2" selected>2 Oyuncu (1 vs 1)</option>
+                        <option value="3">3 Oyuncu (3 İmparatorluk)</option>
+                        <option value="4">4 Oyuncu (4 İmparatorluk • Ultra)</option>
+                        <option value="5">5 Oyuncu (5 İmparatorluk • Ultra)</option>
+                        <option value="6">6 Oyuncu (6 İmparatorluk • Ultra)</option>
+                        <option value="7">7 Oyuncu (7 İmparatorluk • Ultra)</option>
+                        <option value="8">8 Oyuncu (8 İmparatorluk • Ultra)</option>
+                    </select>
+                </div>
+                <div class="lobby-field">
+                    <label for="enemy-civ-select">🔴 Rakip İmparatorluk</label>
+                    <select id="enemy-civ-select">
+                        <option value="random">🎲 Rastgele İmparatorluk</option>
+                    </select>
+                </div>
+                <div class="lobby-field">
+                    <label for="max-pop-select">👥 Maks. Nüfus Kapasitesi</label>
+                    <select id="max-pop-select">
+                        <option value="50">50 Nüfus (Küçük Çatışma)</option>
+                        <option value="100">100 Nüfus (Standart)</option>
+                        <option value="200" selected>200 Nüfus (AoE Klasik • Önerilen)</option>
+                        <option value="500">500 Nüfus (Devasa İmparatorluk)</option>
+                    </select>
+                </div>
+                <div class="lobby-field">
+                    <label for="town-mode-select">🏘️ Başlangıç Kasabası</label>
+                    <select id="town-mode-select">
+                        <option value="village">🏡 Klasik Köy (~%20 Hazır Ev)</option>
+                        <option value="town" selected>🏘️ Hazır Kasaba (~%28 Hazır Ev • Önerilen)</option>
+                        <option value="city">🏰 Gelişmiş Şehir (~%36 Hazır Ev & Kışla)</option>
+                    </select>
+                </div>
+                <div class="lobby-field">
+                    <label for="res-mode-select">💰 Başlangıç Kaynakları</label>
+                    <select id="res-mode-select">
+                        <option value="standard" selected>Standart (AoE)</option>
+                        <option value="high">Yüksek (2x Kaynak)</option>
+                        <option value="imperial">İmparatorluk (4x Bol Kaynak)</option>
+                    </select>
+                </div>
+                <div class="lobby-field">
+                    <label for="diff-select">🤖 Yapay Zeka Zorluğu</label>
+                    <select id="diff-select">
+                        <option value="easy">Kolay</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Zor</option>
+                    </select>
+                </div>
+                <div class="lobby-field">
+                    <label for="treaty-select">🕊️ Saldırısız Barış Süresi</label>
+                    <select id="treaty-select">
+                        <option value="0">Yok (Anında Savaş)</option>
+                        <option value="3">3 Dakika Barış</option>
+                        <option value="5" selected>5 Dakika Barış (Önerilen)</option>
+                        <option value="10">10 Dakika Barış</option>
+                    </select>
+                </div>
+            </div>
+            <div id="lobby-match-preview"></div>
+            <div class="lobby-footer">
+                <div style="font-size:12px; color:#94a3b8;">💡 Her iki taraf da seçilen kapasite ve kasaba ayarlarıyla simetrik hazır yerleşimle başlar.</div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button id="btn-open-mp" type="button" class="mini-btn alert-btn" style="padding:10px 16px; font-size:13.5px; font-weight:800;">🌐 Online Çok Oyunculu (2–8)</button>
+                    <button id="btn-lobby-fullscreen" type="button" class="mini-btn" style="padding:10px 14px; font-size:13px;" title="Tam Ekran Aç/Kapat (Alt+Enter)">⛶ Tam Ekran</button>
+                    <button id="btn-start-match">⚔️ SAVAŞI BAŞLAT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading-overlay">
+        <div class="panel loading-box">
+            <div class="loading-title">⚔️ Kronikler: 3D İmparatorluklar Çağı</div>
+            <div id="loading-status">Yapay Zeka 3D (.glb) modelleri yükleniyor...</div>
+            <div class="loading-track"><div id="loading-bar-fill"></div></div>
+        </div>
+    </div>
+    <div id="canvas-container"></div>
+    <div id="selection-box"></div>
+
+    <div id="hud">
+        <div id="top-stack" style="position:relative; display:flex; flex-direction:column; pointer-events:none;">
+            <div id="top-row">
+                <div id="top-bar" class="panel">
+                    <div class="res-item">🪵 Odun: <span id="wood-val">300</span></div>
+                    <div class="res-item">🌾 Yiyecek: <span id="food-val">300</span></div>
+                    <div class="res-item">🪙 Altın: <span id="gold-val">150</span></div>
+                    <div class="res-item">🪨 Taş: <span id="stone-val">100</span></div>
+                    <div class="res-item">👥 Nüfus: <span id="pop-val">5/13</span></div>
+                    <div class="res-item age-badge">🏰 <span id="age-val">Karanlık Çağ</span></div>
+                    <div class="res-item treaty-badge" id="treaty-badge" title="Barış süresi boyunca düşman saldırmaz">🕊️ <span id="treaty-val">05:00</span></div>
+                    <div class="res-item" title="Krallık Skoru">🏆 <span id="score-val">🔵0 vs 🔴0</span></div>
+                    <div class="res-item"><span id="clock-val">☀️ 12:00</span></div>
+                </div>
+
+                <div id="top-controls" class="panel">
+                    <button id="btn-idle-vil" class="mini-btn" title="Boşta Bekleyen Köylüyü Seç (I)">💤 Boş Köylü (0)</button>
+                    <button id="btn-sel-army" class="mini-btn" title="Tüm Kara Ordusunu Seç">⚔️ Ordu</button>
+                    <button id="btn-sel-navy" class="mini-btn" title="Tüm Donanmayı Seç">⛵ Donanma</button>
+                    <button id="btn-home-tc" class="mini-btn" title="Şehir Merkezine Git (H)">🏛️ Merkez</button>
+                    <button id="btn-speed" class="mini-btn" title="Oyun Hızı">⏩ 1x</button>
+                    <button id="btn-mute" class="mini-btn" title="Ses Efektleri Aç/Kapat">🔊 Ses</button>
+                    <button id="btn-daycycle" class="mini-btn">🌗 Döngü</button>
+                    <button id="btn-pause" class="mini-btn">⏸️ Duraklat</button>
+                    <button id="btn-mp-scores" class="mini-btn" style="display:none;" title="2–8 Oyuncu Canlı Skor Tablosu">📊 Skorlar</button>
+                    <button id="btn-mp-chat" class="mini-btn" style="display:none;" title="Online Oyun İçi Sohbet">💬 Sohbet</button>
+                    <button id="btn-fullscreen" class="mini-btn" title="Tam Ekran Aç/Kapat (Alt+Enter)">⛶ Tam Ekran</button>
+                    <button id="btn-main-menu" class="mini-btn" title="Ana Menüye / Lobiye Dön">🏠 Ana Menü</button>
+                    <span id="glb-badge">📦 GLB: 0/34</span>
+                    <span id="fps-val">60 FPS</span>
+                </div>
+            </div>
+            <div id="toast-container"></div>
+        </div>
+
+        <div id="mp-scoreboard" class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fde68a;border-bottom:1px solid var(--border-soft);padding-bottom:4px;">
+                <span>🏆 İmparatorluk Skorları</span>
+                <button type="button" class="mini-btn" style="padding:1px 6px;font-size:10px;" onclick="document.getElementById('mp-scoreboard').style.display='none'">✖</button>
+            </div>
+            <div id="mp-scoreboard-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+
+        <div id="mp-chat-panel" class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12px;color:#fde68a;">
+                <span>💬 Online Sohbet</span>
+                <button type="button" class="mini-btn" style="padding:1px 6px;font-size:10px;" onclick="document.getElementById('mp-chat-panel').style.display='none'">✖</button>
+            </div>
+            <div id="mp-chat-log"></div>
+            <div style="display:flex;gap:6px;">
+                <input id="mp-chat-input" type="text" class="mp-input" style="padding:5px 8px;font-size:12px;" placeholder="Mesaj yaz (Enter)...">
+                <button id="btn-mp-chat-send" type="button" class="mini-btn active-mode">Gönder</button>
+            </div>
+        </div>
+
+        <div id="touch-toolbar" class="panel" title="Tablet / Android Dokunmatik Araçları">
+            <button id="btn-touch-fs" class="touch-btn" title="Tam Ekran Aç/Kapat">⛶</button>
+            <button id="btn-touch-box" class="touch-btn" title="Çoklu Kutu Seçimi (Sürükle)">🟦</button>
+            <button id="btn-touch-rot" class="touch-btn" title="Kamerayı 45° Döndür">🔄</button>
+            <button id="btn-touch-zin" class="touch-btn" title="Yakınlaş">➕</button>
+            <button id="btn-touch-zout" class="touch-btn" title="Uzaklaş">➖</button>
+            <button id="btn-touch-cancel" class="touch-btn" title="İptal / Seçimi Temizle">❌</button>
+        </div>
+
+        <div id="bottom-row">
+            <div id="left-hud" class="panel">
+                <div id="selection-card">
+                    <div class="sel-header">
+                        <div id="selection-portrait">👑</div>
+                        <div>
+                            <div id="selection-title">Mavi Krallık</div>
+                            <div id="selection-subtitle">Birim veya bina seçin</div>
+                        </div>
+                    </div>
+                    <div id="selection-stats"></div>
+                    <div id="production-queue"></div>
+                </div>
+                <div id="action-buttons"></div>
+            </div>
+
+            <div id="minimap-panel" class="panel">
+                <canvas id="minimap-canvas" width="176" height="176"></canvas>
+                <div class="minimap-caption">Sol Tık: Kamera • Sağ Tık: Hareket</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-modal">
+        <div class="panel end-box">
+            <h2 id="end-title">Zafer!</h2>
+            <p id="end-desc"></p>
+            <button id="btn-restart">🏠 Ana Menü / Yeni Savaş</button>
+        </div>
+    </div>
+
+    <div id="menu-modal" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(5,8,14,0.78); z-index:90; pointer-events:auto;">
+        <div class="panel end-box">
+            <h2>🏠 Ana Menüye Dön</h2>
+            <p>Mevcut maçtan çıkıp İmparatorluk & Kasaba Seçim Lobisine dönmek istiyor musun?</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button id="btn-menu-cancel" class="mini-btn" style="padding:10px 20px; font-size:13.5px;">↩️ Oyuna Devam Et</button>
+                <button id="btn-menu-fullscreen" type="button" class="mini-btn active-mode" style="padding:10px 18px; font-size:13.5px; font-weight:700;">⛶ Tam Ekran</button>
+                <button id="btn-menu-confirm" style="padding:10px 22px; font-size:13.5px; font-weight:700; background:linear-gradient(180deg,#d97706,#b45309); border:1px solid #fde68a; color:#fff; border-radius:6px; cursor:pointer;">🏠 Ana Menüye Dön</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="map-image-modal">
+        <div class="panel map-atlas-box">
+            <div class="map-atlas-head">
+                <button id="btn-atlas-prev" type="button" class="mini-btn">◀ Önceki</button>
+                <div style="text-align:center;">
+                    <div id="atlas-title" style="font-size:15px; font-weight:800; color:#fde68a;"></div>
+                    <div id="atlas-subtitle" style="font-size:11.5px; color:#cbd5e1;"></div>
+                </div>
+                <button id="btn-atlas-next" type="button" class="mini-btn">Sonraki ▶</button>
+            </div>
+            <canvas id="atlas-canvas" width="460" height="460" title="Haritada herhangi bir noktaya tıkla -> 3B olarak o noktada gezin!"></canvas>
+            <div class="atlas-legend">
+                <span>🔵 Senin Kasaban</span>
+                <span>🔴 Rakip Kasaba</span>
+                <span>🟨 Altın Madeni</span>
+                <span>⬜ Taş Köprü</span>
+                <span style="color:#93c5fd;">💡 Resimde istediğin yere tıklayıp 3B gezebilirsin!</span>
+            </div>
+            <div class="atlas-footer">
+                <button id="btn-atlas-close" type="button" class="mini-btn">↩️ Kapat</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <select id="atlas-size-select" title="Harita Boyutu" style="background:#1e293b;color:#fde68a;border:1px solid var(--border-gold);border-radius:5px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;">
+                        <option value="small">📐 Küçük (140×140)</option>
+                        <option value="medium" selected>📐 Orta (160×160)</option>
+                        <option value="large">📐 Büyük (220×220)</option>
+                        <option value="huge">📐 Çok Büyük (300×300)</option>
+                        <option value="ultra">🌍 Ultra (400×400)</option>
+                    </select>
+                    <button id="btn-atlas-explore" type="button" class="mini-btn active-mode" style="padding:8px 14px; font-weight:700;">🧭 3B Haritada Gezin</button>
+                    <button id="btn-atlas-play" type="button" style="padding:8px 16px; font-size:13px; font-weight:800; background:linear-gradient(180deg,#eab308,#b45309); border:1px solid #fef08a; color:#fff; border-radius:6px; cursor:pointer;">⚔️ Bu Haritada Başla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="map-explorer-overlay">
+        <div id="explorer-canvas-wrap"></div>
+        <div id="explorer-topbar" class="panel">
+            <button id="btn-exp-prev" type="button" class="mini-btn">◀ Önceki</button>
+            <span id="explorer-title">🌉 Harita</span>
+            <button id="btn-exp-next" type="button" class="mini-btn">Sonraki ▶</button>
+            <select id="exp-size-select" title="Harita Boyutunu Değiştir" style="background:#1e293b;color:#fde68a;border:1px solid var(--border-gold);border-radius:5px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer;">
+                <option value="small">📐 Küçük</option>
+                <option value="medium" selected>📐 Orta</option>
+                <option value="large">📐 Büyük</option>
+                <option value="huge">📐 Çok Büyük</option>
+                <option value="ultra">🌍 Ultra</option>
+            </select>
+            <button id="btn-exp-overview" type="button" class="mini-btn">👁️ Kuşbakışı</button>
+            <button id="btn-exp-base" type="button" class="mini-btn">🔵 Üssüme Bak</button>
+            <button id="btn-exp-atlas" type="button" class="mini-btn">🖼️ 2B Resim</button>
+            <button id="btn-exp-play" type="button" style="padding:5px 12px; font-size:12px; font-weight:800; background:linear-gradient(180deg,#eab308,#b45309); border:1px solid #fef08a; color:#fff; border-radius:5px; cursor:pointer;">⚔️ Bu Haritada Oyna</button>
+            <button id="btn-exp-close" type="button" class="mini-btn alert-btn">↩️ Lobiye Dön</button>
+        </div>
+        <div id="explorer-hint" class="panel">
+            <b>🧭 3B Harita Gezintisi:</b> Sol tık sürükle veya <b>WASD</b> ile gezin • Sağ tık sürükle / <b>Q-E</b> ile 360° döndür • Fare tekerleği ile yakınlaş • Mini-haritaya tıklayıp anında ışınlan!
+        </div>
+        <div id="explorer-minimap-box" class="panel">
+            <canvas id="explorer-minimap" width="160" height="160"></canvas>
+            <div style="font-size:10px; color:#cbd5e1;">Tıkla & Sürükle: Konuma Git</div>
+        </div>
+    </div>
+
+    <div id="map-editor-overlay">
+        <div class="panel editor-shell">
+            <div class="editor-topbar">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:15px; font-weight:800; color:#fde68a;">🛠️ Özel Harita & Köy Tasarımcısı</span>
+                    <input id="ed-map-name" type="text" value="Yeni Özel Haritam" placeholder="Harita Adı..." style="background:#1e293b;color:#fef9c3;border:1px solid var(--border-gold);border-radius:5px;padding:5px 9px;font-size:12.5px;font-weight:700;width:185px;">
+                    <select id="ed-size-select" style="background:#1e293b;color:#fde68a;border:1px solid var(--border-gold);border-radius:5px;padding:5px 7px;font-size:12px;font-weight:700;">
+                        <option value="small">📐 Küçük (140×140)</option>
+                        <option value="medium" selected>📐 Orta (160×160)</option>
+                        <option value="large">📐 Büyük (220×220)</option>
+                        <option value="huge">📐 Çok Büyük (300×300)</option>
+                        <option value="ultra">🌍 Ultra (400×400)</option>
+                    </select>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button id="ed-btn-undo" type="button" class="mini-btn">↩️ Geri Al</button>
+                    <button id="ed-btn-save" type="button" class="mini-btn active-mode">💾 Kaydet</button>
+                    <button id="ed-btn-export" type="button" class="mini-btn" title="Haritayı JSON olarak indir">📤 İndir</button>
+                    <button id="ed-btn-import" type="button" class="mini-btn" title="JSON harita yükle">📥 Yükle</button>
+                    <input id="ed-import-file" type="file" accept=".json" style="display:none;">
+                    <button id="ed-btn-preview3d" type="button" class="mini-btn alert-btn">🧭 3B Önizle</button>
+                    <button id="ed-btn-play" type="button" style="padding:6px 13px;font-size:12.5px;font-weight:800;background:linear-gradient(180deg,#eab308,#b45309);border:1px solid #fef08a;color:#fff;border-radius:5px;cursor:pointer;">⚔️ Bu Haritada Oyna</button>
+                    <button id="ed-btn-close" type="button" class="mini-btn">✖️ Kapat</button>
+                </div>
+            </div>
+
+            <div class="editor-body">
+                <!-- Sol Araç Çubuğu: İklim, Şablon & Arazi Şekillendirme -->
+                <div class="editor-sidebar">
+                    <div class="ed-section">
+                        <div class="ed-sec-title">🌦️ İklim & Hazır Şablon</div>
+                        <div class="ed-field">
+                            <label>İklim / Biyom</label>
+                            <select id="ed-biome-select"></select>
+                        </div>
+                        <div class="ed-field">
+                            <label>Başlangıç Şablonu (veya 58 haritadan kopyala)</label>
+                            <div style="display:flex; gap:5px;">
+                                <select id="ed-template-select" style="flex:1;"></select>
+                                <button id="ed-btn-apply-template" type="button" class="mini-btn">Uygula</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ed-section">
+                        <div class="ed-sec-title">⛰️ Arazi Kazım & Şekillendirme</div>
+                        <div class="ed-tool-grid">
+                            <button type="button" class="mini-btn" data-ed-tool="raise">⛰️ Dağ / Tepe</button>
+                            <button type="button" class="mini-btn" data-ed-tool="dig">🕳️ Kazım / Vadi</button>
+                            <button type="button" class="mini-btn" data-ed-tool="water">🌊 Nehir / Göl</button>
+                            <button type="button" class="mini-btn" data-ed-tool="flatten">🏜️ Düz Plato</button>
+                            <button type="button" class="mini-btn" data-ed-tool="bridge">🌉 Köprü / Geçit</button>
+                            <button type="button" class="mini-btn" data-ed-tool="road">🛣️ Kervan Yolu</button>
+                            <button type="button" class="mini-btn" data-ed-tool="smooth">🧹 Yumuşat</button>
+                            <button id="ed-btn-symmetry" type="button" class="mini-btn">🪞 Simetri: Kapalı</button>
+                        </div>
+                        <div class="ed-field">
+                            <label>Fırça Boyutu: <b id="ed-radius-val">8</b></label>
+                            <input id="ed-brush-radius" type="range" min="2" max="18" step="1" value="8">
+                        </div>
+                        <div class="ed-field">
+                            <label>Fırça Gücü: <b id="ed-strength-val">0.75</b></label>
+                            <input id="ed-brush-strength" type="range" min="0.2" max="1.8" step="0.05" value="0.75">
+                        </div>
+                    </div>
+
+                    <div class="ed-section">
+                        <div class="ed-sec-title">🌲 Kaynak, Orman & Doğa Boya</div>
+                        <div class="ed-tool-grid">
+                            <button type="button" class="mini-btn" data-ed-tool="wood">🌲 Orman</button>
+                            <button type="button" class="mini-btn" data-ed-tool="gold">🪙 Altın</button>
+                            <button type="button" class="mini-btn" data-ed-tool="stone">🪨 Taş</button>
+                            <button type="button" class="mini-btn" data-ed-tool="food">🫐 Böğürtlen</button>
+                            <button type="button" class="mini-btn" data-ed-tool="deer">🦌 Geyik</button>
+                            <button type="button" class="mini-btn" data-ed-tool="fish">🐟 Balık</button>
+                            <button type="button" class="mini-btn" data-ed-tool="relic">✨ Kalıntı</button>
+                            <button type="button" class="mini-btn" data-ed-tool="erase" style="border-color:#ef4444;color:#fecaca;">❌ Nesne Sil</button>
+                        </div>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:2px;">
+                            <button id="ed-btn-fill-balanced" type="button" class="mini-btn" style="flex:1;font-size:10.5px;">✨ Dengeli Serp</button>
+                            <button id="ed-btn-fill-forest" type="button" class="mini-btn" style="flex:1;font-size:10.5px;">🌲 Full Orman</button>
+                            <button id="ed-btn-fill-extreme" type="button" class="mini-btn" style="flex:1;font-size:10.5px;">💎 Bol Kaynak</button>
+                            <button id="ed-btn-clear-objs" type="button" class="mini-btn" style="font-size:10.5px;">🧹 Temizle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orta Çizim Tuvali -->
+                <div class="editor-canvas-stage">
+                    <canvas id="editor-canvas" width="512" height="512"></canvas>
+                    <div style="display:flex; justify-content:space-between; width:100%; max-width:540px; font-size:11.5px; color:#cbd5e1; flex-wrap:wrap; gap:6px;">
+                        <span id="ed-status-msg">💡 Fırça seçip haritaya tıkla veya sürükle; üs ve binalar altındaki ağaç/madenleri otomatik temizler!</span>
+                        <span id="ed-stats" style="color:#fde68a; font-weight:700;"></span>
+                    </div>
+                </div>
+
+                <!-- Sağ Panel: İmparatorluk Doğuş Noktaları & Köy/Bina Tasarımı -->
+                <div class="editor-sidebar">
+                    <div class="ed-section">
+                        <div class="ed-sec-title">👑 İmparatorluk Doğuş Noktaları</div>
+                        <div style="font-size:10.5px;color:#94a3b8;line-height:1.35;">Haritada istediğin noktaya tıkla; imparatorluk oraya otomatik yerleşir ve üzerine geldiği ağaç/madenleri temizler!</div>
+                        <div class="ed-tool-grid">
+                            <button type="button" class="mini-btn" data-ed-tool="spawn_player" style="border-color:#3b82f6;color:#bfdbfe;">🔵 Oyuncu Üssü</button>
+                            <button type="button" class="mini-btn" data-ed-tool="spawn_enemy" style="border-color:#ef4444;color:#fecaca;">🔴 Rakip Üssü</button>
+                        </div>
+                        <div class="ed-field">
+                            <label>🔵 Oyuncu Otomatik Yerleşim</label>
+                            <select id="ed-player-town">
+                                <option value="auto">Lobi Ayarına Göre Kur</option>
+                                <option value="village">🏡 Hazır Köy Kur</option>
+                                <option value="town">🏘️ Hazır Kasaba Kur</option>
+                                <option value="city">🏰 Gelişmiş Şehir Kur</option>
+                                <option value="tc_only">🏛️ Sadece Şehir Merkezi</option>
+                                <option value="custom_only">🧱 Sadece Koyduğum Binalar</option>
+                            </select>
+                        </div>
+                        <div class="ed-field">
+                            <label>🔵 Sabit Oyuncu İmparatorluğu</label>
+                            <select id="ed-player-civ"></select>
+                        </div>
+                        <div class="ed-field">
+                            <label>🔴 Rakip Otomatik Yerleşim</label>
+                            <select id="ed-enemy-town">
+                                <option value="auto">Lobi Ayarına Göre Kur</option>
+                                <option value="village">🏡 Hazır Köy Kur</option>
+                                <option value="town">🏘️ Hazır Kasaba Kur</option>
+                                <option value="city">🏰 Gelişmiş Şehir Kur</option>
+                                <option value="tc_only">🏛️ Sadece Şehir Merkezi</option>
+                                <option value="custom_only">🧱 Sadece Koyduğum Binalar</option>
+                            </select>
+                        </div>
+                        <div class="ed-field">
+                            <label>🔴 Sabit Rakip İmparatorluğu</label>
+                            <select id="ed-enemy-civ"></select>
+                        </div>
+                    </div>
+
+                    <div class="ed-section">
+                        <div class="ed-sec-title">🏘️ Manuel Köy / Bina Dizaynı</div>
+                        <div style="font-size:10.5px;color:#94a3b8;line-height:1.35;">Hangi evin, kulenin veya kalenin nerede olacağını tek tek seçip haritaya koy!</div>
+                        <button id="ed-btn-faction" type="button" class="mini-btn" style="font-weight:700;">🔵 Oyuncu Binası</button>
+                        <div class="ed-field">
+                            <label>Yerleştirilecek Bina</label>
+                            <select id="ed-building-select"></select>
+                        </div>
+                        <button type="button" class="mini-btn active-mode" data-ed-tool="building" style="font-weight:700;">🏗️ Bina Yerleştirme Aracı</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mp-modal">
+        <div class="panel mp-box">
+            <div class="mp-header">
+                <div style="font-size:17px; font-weight:800; color:#fde68a;">🌐 Online Çok Oyunculu (2–8 Oyuncu • Ultra Haritalar)</div>
+                <button id="btn-mp-close" type="button" class="mini-btn">✖️ Kapat</button>
+            </div>
+
+            <div id="mp-status" style="font-size:12.5px; color:#93c5fd; background:rgba(15,23,42,0.8); border:1px solid var(--border-soft); border-radius:6px; padding:7px 11px;">
+                💡 2, 3, 4, 5, 6, 7 veya 8 oyuncu tek bir Ultra (400×400) haritada çevrimiçi bağlanıp savaşabilir!
+            </div>
+
+            <!-- 1) BAĞLANTI / ODA KURMA & KATILMA GÖRÜNÜMÜ -->
+            <div id="mp-connect-view" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="mp-grid-2">
+                    <div class="mp-card">
+                        <h3>👤 Oyuncu Bilgisi & Bağlantı Modu</h3>
+                        <label style="font-size:11.5px;color:#cbd5e1;">Oyuncu Adın</label>
+                        <input id="mp-player-name" type="text" class="mp-input" maxlength="20" value="Komutan" placeholder="Örn: Fatih, Alparslan...">
+                        <label style="font-size:11.5px;color:#cbd5e1;">Bağlantı Yöntemi</label>
+                        <select id="mp-transport-select" class="mp-select">
+                            <option value="webrtc" selected>⚡ Anında Online Oda (WebRTC — Sunucu Gerektirmez)</option>
+                            <option value="ws">🖥️ Kalıcı Online Sunucu (WebSocket — 4.5G/5G %100 Uyumlu)</option>
+                        </select>
+                        <div id="mp-ws-box" style="display:none; flex-direction:column; gap:6px;">
+                            <label style="font-size:11.5px;color:#cbd5e1;">Kalıcı Sunucu Adresi (https://... veya wss://.../ws)</label>
+                            <div style="display:flex; gap:6px;">
+                                <input id="mp-ws-url" type="text" class="mp-input" placeholder="https://kronikler-rts-mp.onrender.com">
+                                <button id="btn-mp-list-rooms" type="button" class="mini-btn" style="white-space:nowrap;">🔄 Odalar</button>
+                            </div>
+                            <div id="mp-public-rooms" style="display:flex; flex-direction:column; gap:4px; max-height:110px; overflow-y:auto;"></div>
+                        </div>
+                    </div>
+
+                    <div class="mp-card">
+                        <h3>➕ Yeni Online Oda Kur (2–8 Oyuncu)</h3>
+                        <label style="font-size:11.5px;color:#cbd5e1;">Oda Kapasitesi</label>
+                        <select id="mp-create-players" class="mp-select">
+                            <option value="2">2 Oyuncu</option>
+                            <option value="3">3 Oyuncu</option>
+                            <option value="4">4 Oyuncu</option>
+                            <option value="5">5 Oyuncu</option>
+                            <option value="6">6 Oyuncu</option>
+                            <option value="7">7 Oyuncu</option>
+                            <option value="8" selected>8 Oyuncu (Ultra Kıta Savaşı • Önerilen)</option>
+                        </select>
+                        <label style="font-size:11.5px;color:#cbd5e1;">Harita Boyutu</label>
+                        <select id="mp-create-size" class="mp-select">
+                            <option value="ultra" selected>🌍 Ultra (400×400 — 2–8 Oyuncu Önerilen)</option>
+                            <option value="huge">📐 Çok Büyük (300×300)</option>
+                            <option value="large">📐 Büyük (220×220)</option>
+                            <option value="medium">📐 Orta (160×160)</option>
+                            <option value="small">📐 Küçük (140×140)</option>
+                        </select>
+                        <button id="btn-mp-create" type="button" style="padding:10px 16px; font-size:14px; font-weight:800; background:linear-gradient(180deg,#eab308,#b45309); border:1.5px solid #fef08a; color:#fff; border-radius:7px; cursor:pointer; margin-top:4px;">➕ Oda Kur & Oda Kodu Al</button>
+                    </div>
+                </div>
+
+                <div class="mp-card">
+                    <h3>🔗 Mevcut Odaya Oda Koduyla Katıl</h3>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input id="mp-join-code" type="text" class="mp-input" style="flex:1; min-width:190px; font-family:monospace; font-size:15px; letter-spacing:2px; text-transform:uppercase;" placeholder="Örn: KRN-4829AB">
+                        <button id="btn-mp-join" type="button" class="mini-btn active-mode" style="padding:9px 20px; font-size:13.5px; font-weight:800;">🔗 Odaya Katıl</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2) AKTİF ONLINE ODA LOBİSİ (2–8 SLOT + HARİTA + SOHBET) -->
+            <div id="mp-room-view" style="display:none; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 12px; border-radius:8px; background:rgba(15,23,42,0.9); border:1px solid var(--border-gold);">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-size:12.5px; color:#cbd5e1;">Oda Kodu:</span>
+                        <span id="mp-room-code-display" class="mp-code-pill">KRN-000000</span>
+                        <button id="btn-mp-copy-code" type="button" class="mini-btn active-mode">📋 Kopyala</button>
+                        <span id="mp-room-count-badge" style="font-size:12px; color:#86efac; font-weight:700;">1/8 Oyuncu</span>
+                    </div>
+                    <button id="btn-mp-leave" type="button" class="mini-btn" style="border-color:#ef4444; color:#fecaca;">🚪 Odadan Ayrıl</button>
+                </div>
+
+                <div class="mp-room-settings">
+                    <div class="lobby-field">
+                        <label>👥 Oyuncu Sayısı (2–8)</label>
+                        <select id="mp-room-maxplayers">
+                            <option value="2">2 Oyuncu</option>
+                            <option value="3">3 Oyuncu</option>
+                            <option value="4">4 Oyuncu</option>
+                            <option value="5">5 Oyuncu</option>
+                            <option value="6">6 Oyuncu</option>
+                            <option value="7">7 Oyuncu</option>
+                            <option value="8">8 Oyuncu</option>
+                        </select>
+                    </div>
+                    <div class="lobby-field">
+                        <label>🗺️ Harita (58+)</label>
+                        <select id="mp-room-map"></select>
+                    </div>
+                    <div class="lobby-field">
+                        <label>📐 Harita Boyutu</label>
+                        <select id="mp-room-size">
+                            <option value="small">Küçük (140×140)</option>
+                            <option value="medium">Orta (160×160)</option>
+                            <option value="large">Büyük (220×220)</option>
+                            <option value="huge">Çok Büyük (300×300)</option>
+                            <option value="ultra">🌍 Ultra (400×400)</option>
+                        </select>
+                    </div>
+                    <div class="lobby-field">
+                        <label>🏘️ Başlangıç Kasabası</label>
+                        <select id="mp-room-town">
+                            <option value="village">🏡 Klasik Köy</option>
+                            <option value="town">🏘️ Hazır Kasaba</option>
+                            <option value="city">🏰 Gelişmiş Şehir</option>
+                        </select>
+                    </div>
+                    <div class="lobby-field">
+                        <label>🕊️ Barış Süresi</label>
+                        <select id="mp-room-treaty">
+                            <option value="0">Yok (Anında Savaş)</option>
+                            <option value="3">3 Dakika</option>
+                            <option value="5">5 Dakika</option>
+                            <option value="10">10 Dakika</option>
+                        </select>
+                    </div>
+                    <div class="lobby-field">
+                        <label>👥 Maks. Nüfus</label>
+                        <select id="mp-room-pop">
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="200">200</option>
+                            <option value="500">500</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:12.5px; font-weight:700; color:#fde68a;">⚔️ Oyuncu Slotları (İnsan Oyuncular + İsteğe Bağlı Yapay Zeka)</span>
+                        <button id="btn-mp-fill-ai" type="button" class="mini-btn" style="font-size:11px;">🤖 Boş Slotları AI ile Doldur</button>
+                    </div>
+                    <div id="mp-slots-list" style="display:flex; flex-direction:column; gap:5px;"></div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-size:12px; font-weight:700; color:#cbd5e1;">💬 Oda Sohbeti</div>
+                    <div id="mp-lobby-chat-log"></div>
+                    <div style="display:flex; gap:6px;">
+                        <input id="mp-lobby-chat-input" type="text" class="mp-input" style="padding:6px 10px;" placeholder="Odadaki oyunculara mesaj yaz...">
+                        <button id="btn-mp-lobby-chat-send" type="button" class="mini-btn active-mode">Gönder</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-top:1px solid var(--border-soft); padding-top:10px;">
+                    <div id="mp-room-hint" style="font-size:12px; color:#94a3b8;">Oda kodunu arkadaşlarına paylaş — herkes katılınca savaşı başlat!</div>
+                    <div style="display:flex; gap:8px;">
+                        <button id="btn-mp-ready" type="button" class="mini-btn active-mode" style="display:none; padding:10px 20px; font-size:14px; font-weight:800;">✅ Hazırım</button>
+                        <button id="btn-mp-start" type="button" style="display:none; padding:10px 26px; font-size:14.5px; font-weight:800; background:linear-gradient(180deg,#eab308,#b45309); border:1.5px solid #fef08a; color:#fff; border-radius:7px; cursor:pointer;">⚔️ ONLINE MAÇI BAŞLAT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="lobby.js?v=hd9_smooth"></script>
+    <script>
+        if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && location.hostname !== 'kronikler.local') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
