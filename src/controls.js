@@ -72,6 +72,8 @@ export class RTSControls {
         };
 
         this.selectionBoxEl = document.getElementById('selection-box');
+        this.selectionBoxLabelEl = document.getElementById('selection-box-label');
+        this._longPressTimer = null;
         this.hoveredEntity = null;
         this._lastHoverTime = 0;
         this._rayTmpVec = new THREE.Vector3();
@@ -147,8 +149,10 @@ export class RTSControls {
         el.addEventListener('touchmove', (e) => this._onTouchMove(e), { passive: false });
         el.addEventListener('touchend', (e) => this._onTouchEnd(e), { passive: false });
         el.addEventListener('touchcancel', () => {
+            this._cancelLongPress();
             this.touch.mode = 'none';
             this.selectionBoxEl.style.display = 'none';
+            if (this.selectionBoxLabelEl) this.selectionBoxLabelEl.style.display = 'none';
         });
     }
 
@@ -409,13 +413,12 @@ export class RTSControls {
         return null;
     }
 
-    _selectUnitsInScreenBox(x1, y1, x2, y2, additive = false) {
+    _getUnitsInScreenBox(x1, y1, x2, y2) {
         const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
         const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
         const rect = this.domElement.getBoundingClientRect();
         const picked = [];
         const proj = new THREE.Vector3();
-
         const lf = this.game.localFaction;
         for (const u of this.game.units) {
             if (!u.alive || u.garrisoned || u.faction !== lf) continue;
@@ -425,7 +428,24 @@ export class RTSControls {
             const sy = rect.top + (-proj.y * 0.5 + 0.5) * rect.height;
             if (sx >= minX && sx <= maxX && sy >= minY && sy <= maxY) picked.push(u);
         }
+        return picked;
+    }
+
+    _selectUnitsInScreenBox(x1, y1, x2, y2, additive = false, preferMilitary = false) {
+        let picked = this._getUnitsInScreenBox(x1, y1, x2, y2);
+        if (preferMilitary && picked.length > 0) {
+            const soldiers = picked.filter(u => u.type !== 'villager');
+            if (soldiers.length > 0) picked = soldiers;
+        }
         this.game.selectUnits(picked, additive);
+        return picked;
+    }
+
+    _cancelLongPress() {
+        if (this._longPressTimer) {
+            clearTimeout(this._longPressTimer);
+            this._longPressTimer = null;
+        }
     }
 
     // Ekran piksel kaydırmasını 1:1 doğal zemin kaydırmasına dönüştürür (eğim telafili, sıfır ters yön!)
@@ -954,9 +974,10 @@ export class RTSControls {
         this.game.vfx.spawnWaypoint(destX, destZ, 0x4ade80);
     }
 
-    // --- TABLET & ANDROID DOKUNMATİK KONTROLLERİ ---
+    // --- TABLET & ANDROID DOKUNMATİK KONTROLLERİ (Basılı Tut + Sürükle = Çoklu Asker Seçimi!) ---
     _onTouchStart(e) {
         e.preventDefault();
+        this._cancelLongPress();
         if (e.touches.length === 1) {
             const t = e.touches[0];
             this.touch.mode = this.touchMode === 'box' ? 'box' : 'single';
@@ -965,6 +986,7 @@ export class RTSControls {
             this.touch.lastX = t.clientX;
             this.touch.lastY = t.clientY;
             this.touch.moved = false;
+            this.touch.longPressTriggered = false;
             this._updateMouseNDC(t.clientX, t.clientY);
             if (this.placingType) {
                 this._updatePlacementGhost();
@@ -973,11 +995,31 @@ export class RTSControls {
                     this.wallDragStart = { x: this.placementPos.x, z: this.placementPos.z };
                     this._updateWallDragPreview(this.placementPos.x, this.placementPos.z);
                 }
+            } else if (this.touch.mode === 'single' && !this.settingRallyFor && !this.attackMoveMode) {
+                // 260 ms basılı tutunca otomatik Çoklu Asker/Birim Kutu Seçimi açılır!
+                this._longPressTimer = setTimeout(() => {
+                    this._longPressTimer = null;
+                    if (this.touch.mode === 'single' && !this.touch.moved) {
+                        this.touch.mode = 'box';
+                        this.touch.longPressTriggered = true;
+                        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+                        this.selectionBoxEl.style.display = 'block';
+                        this.selectionBoxEl.style.left = `${this.touch.startX - 18}px`;
+                        this.selectionBoxEl.style.top = `${this.touch.startY - 18}px`;
+                        this.selectionBoxEl.style.width = '36px';
+                        this.selectionBoxEl.style.height = '36px';
+                        if (this.selectionBoxLabelEl) {
+                            this.selectionBoxLabelEl.style.display = 'inline-block';
+                            this.selectionBoxLabelEl.textContent = '🟦 Sürükle: Çoklu Seçim';
+                        }
+                    }
+                }, 260);
             }
         } else if (e.touches.length === 2) {
             const [t1, t2] = e.touches;
             this.touch.mode = 'pinch';
             this.selectionBoxEl.style.display = 'none';
+            if (this.selectionBoxLabelEl) this.selectionBoxLabelEl.style.display = 'none';
             this.touch.lastDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
             this.touch.lastAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
             this.touch.lastMidX = (t1.clientX + t2.clientX) / 2;
@@ -990,7 +1032,10 @@ export class RTSControls {
         if (e.touches.length === 1 && (this.touch.mode === 'single' || this.touch.mode === 'box' || this.touch.mode === 'pan_continue')) {
             const t = e.touches[0];
             const totalMove = Math.hypot(t.clientX - this.touch.startX, t.clientY - this.touch.startY);
-            if (totalMove > 12) this.touch.moved = true;
+            if (totalMove > 10) {
+                this.touch.moved = true;
+                if (this.touch.mode === 'single') this._cancelLongPress();
+            }
 
             if (this.placingType) {
                 this._updateMouseNDC(t.clientX, t.clientY);
@@ -1001,12 +1046,25 @@ export class RTSControls {
                 return;
             }
 
-            if (this.touch.mode === 'box' && this.touch.moved) {
+            if (this.touch.mode === 'box' && (this.touch.moved || this.touch.longPressTriggered)) {
                 this.selectionBoxEl.style.display = 'block';
-                this.selectionBoxEl.style.left = `${Math.min(t.clientX, this.touch.startX)}px`;
-                this.selectionBoxEl.style.top = `${Math.min(t.clientY, this.touch.startY)}px`;
-                this.selectionBoxEl.style.width = `${Math.abs(t.clientX - this.touch.startX)}px`;
-                this.selectionBoxEl.style.height = `${Math.abs(t.clientY - this.touch.startY)}px`;
+                const minX = Math.min(t.clientX, this.touch.startX);
+                const minY = Math.min(t.clientY, this.touch.startY);
+                const w = Math.max(12, Math.abs(t.clientX - this.touch.startX));
+                const h = Math.max(12, Math.abs(t.clientY - this.touch.startY));
+                this.selectionBoxEl.style.left = `${minX}px`;
+                this.selectionBoxEl.style.top = `${minY}px`;
+                this.selectionBoxEl.style.width = `${w}px`;
+                this.selectionBoxEl.style.height = `${h}px`;
+                if (this.selectionBoxLabelEl) {
+                    const inBox = this._getUnitsInScreenBox(this.touch.startX, this.touch.startY, t.clientX, t.clientY);
+                    const soldiers = inBox.filter(u => u.type !== 'villager');
+                    const cnt = soldiers.length > 0 ? soldiers.length : inBox.length;
+                    this.selectionBoxLabelEl.style.display = 'inline-block';
+                    this.selectionBoxLabelEl.textContent = cnt > 0
+                        ? (soldiers.length > 0 ? `⚔️ ${cnt} Asker` : `⚒️ ${cnt} Köylü`)
+                        : '🟦 Sürükle: Çoklu Seçim';
+                }
             } else if ((this.touch.mode === 'single' && this.touch.moved) || this.touch.mode === 'pan_continue') {
                 // Tek parmakla 1:1 doğal harita kaydırma (eğim telafili!)
                 this._panByScreenPixels(t.clientX - this.touch.lastX, t.clientY - this.touch.lastY);
@@ -1016,6 +1074,7 @@ export class RTSControls {
             this.touch.lastY = t.clientY;
 
         } else if (e.touches.length === 2 && this.touch.mode === 'pinch') {
+            this._cancelLongPress();
             const [t1, t2] = e.touches;
             const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
             const angle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
@@ -1046,6 +1105,7 @@ export class RTSControls {
 
     _onTouchEnd(e) {
         e.preventDefault();
+        this._cancelLongPress();
         if (this.isDraggingWall) {
             const pts = [...this.wallDragPoints];
             this._clearWallDragPreview();
@@ -1068,8 +1128,13 @@ export class RTSControls {
         }
         if (this.touch.mode === 'box') {
             this.selectionBoxEl.style.display = 'none';
+            if (this.selectionBoxLabelEl) this.selectionBoxLabelEl.style.display = 'none';
             if (this.touch.moved) {
-                this._selectUnitsInScreenBox(this.touch.startX, this.touch.startY, this.touch.lastX, this.touch.lastY, false);
+                const picked = this._selectUnitsInScreenBox(this.touch.startX, this.touch.startY, this.touch.lastX, this.touch.lastY, false, true);
+                if (picked.length > 0) {
+                    const isMil = picked.some(u => u.type !== 'villager');
+                    this.game.ui.showNotification(isMil ? `⚔️ ${picked.length} asker seçildi!` : `⚒️ ${picked.length} köylü seçildi!`, 'info');
+                }
                 this.setTouchMode('smart');
             }
         } else if (this.touch.mode === 'single' && !this.touch.moved) {

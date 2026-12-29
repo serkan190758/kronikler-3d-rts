@@ -17,6 +17,14 @@ const BUILDABLE_LIST = [
     'monastery', 'siege', 'tower', 'castle', 'wall', 'gate'
 ];
 
+const VILLAGER_TABS = [
+    { id: 'tasks',   label: '⚒️ Görev & Hızlı', buildings: ['house', 'farm', 'lumbercamp', 'miningcamp', 'barracks', 'tower', 'wall'] },
+    { id: 'economy', label: '🏘️ Ekonomi',       buildings: ['house', 'farm', 'lumbercamp', 'mill', 'miningcamp', 'dock', 'market', 'blacksmith'] },
+    { id: 'military',label: '⚔️ Askeri',        buildings: ['barracks', 'archery', 'stable', 'siege', 'monastery', 'castle'] },
+    { id: 'defense', label: '🏰 Savunma',       buildings: ['tower', 'wall', 'gate', 'castle'] },
+    { id: 'all',     label: '📋 Tümü (17)',     buildings: BUILDABLE_LIST }
+];
+
 export class RTSUI {
     constructor(game) {
         this.game = game;
@@ -38,8 +46,11 @@ export class RTSUI {
         this.elTitle = document.getElementById('selection-title');
         this.elSubtitle = document.getElementById('selection-subtitle');
         this.elStats = document.getElementById('selection-stats');
+        this.elActionTabs = document.getElementById('action-tabs');
         this.elActions = document.getElementById('action-buttons');
         this.elQueue = document.getElementById('production-queue');
+        this.elMobileIdleCnt = document.getElementById('m-idle-cnt');
+        this.villagerTab = 'tasks';
 
         this.elToast = document.getElementById('toast-container');
         this.elEndModal = document.getElementById('end-modal');
@@ -145,6 +156,46 @@ export class RTSUI {
             const tc = this.game.buildings.find(b => b.alive && b.faction === lf && b.type === 'towncenter');
             if (tc) { this.game.controls.focusOn(tc.x, tc.z); this.game.selectBuilding(tc); }
         });
+
+        // Dikey / Mobil Hızlı Üst Çubuk & Genişletilebilir Görev Paneli
+        bind('btn-m-idle', () => this.game.selectNextIdleVillager());
+        bind('btn-m-army', () => this.game.selectGroupByCategory('army'));
+        bind('btn-m-tc', () => {
+            const lf = this.game.localFaction;
+            const tc = this.game.buildings.find(b => b.alive && b.faction === lf && b.type === 'towncenter');
+            if (tc) { this.game.controls.focusOn(tc.x, tc.z); this.game.selectBuilding(tc); }
+        });
+        bind('btn-m-map', () => {
+            const mp = document.getElementById('minimap-panel');
+            const btn = document.getElementById('btn-m-map');
+            if (!mp) return;
+            const open = mp.classList.toggle('mobile-open');
+            if (btn) btn.classList.toggle('active-mode', open);
+        });
+        bind('btn-minimap-close', () => {
+            document.getElementById('minimap-panel')?.classList.remove('mobile-open');
+            document.getElementById('btn-m-map')?.classList.remove('active-mode');
+        });
+        bind('btn-m-menu', () => {
+            const tc = document.getElementById('top-controls');
+            const btn = document.getElementById('btn-m-menu');
+            if (!tc) return;
+            const open = tc.classList.toggle('mobile-open');
+            if (btn) btn.classList.toggle('active-mode', open);
+        });
+        bind('btn-hud-expand', () => {
+            const hud = document.getElementById('left-hud');
+            const btn = document.getElementById('btn-hud-expand');
+            if (!hud) return;
+            const exp = hud.classList.toggle('hud-expanded');
+            if (btn) btn.textContent = exp ? '▼ Küçült' : '▲ Genişlet';
+        });
+        bind('btn-hud-clear', () => {
+            this.game.controls.cancelBuildPlacement();
+            this.game.clearSelection();
+        });
+
+        this._setupDraggableTouchToolbar();
         bind('btn-mp-scores', () => {
             const panel = document.getElementById('mp-scoreboard');
             if (panel) panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
@@ -363,8 +414,168 @@ export class RTSUI {
             if (this._topCache.hasIdle !== hasIdle) {
                 this._topCache.hasIdle = hasIdle;
                 this.elIdleBtn.classList.toggle('alert-btn', hasIdle);
+                document.getElementById('btn-m-idle')?.classList.toggle('alert-btn', hasIdle);
             }
+            if (this.elMobileIdleCnt) this._setTextIfChanged('mIdle', this.elMobileIdleCnt, idleCount);
         }
+    }
+
+    _setupDraggableTouchToolbar() {
+        const bar = document.getElementById('touch-toolbar');
+        const handle = document.getElementById('touch-drag-handle');
+        if (!bar || !handle) return;
+
+        const clampPos = (x, y) => {
+            const rect = bar.getBoundingClientRect();
+            const maxX = Math.max(8, window.innerWidth - (rect.width || 44) - 8);
+            const maxY = Math.max(8, window.innerHeight - (rect.height || 44) - 8);
+            return {
+                x: Math.max(8, Math.min(maxX, x)),
+                y: Math.max(8, Math.min(maxY, y))
+            };
+        };
+
+        const applyPos = (x, y, persist = false) => {
+            const p = clampPos(x, y);
+            bar.style.left = `${p.x}px`;
+            bar.style.top = `${p.y}px`;
+            bar.style.right = 'auto';
+            bar.style.bottom = 'auto';
+            bar.style.transform = 'none';
+            if (persist) {
+                try { localStorage.setItem('kronikler_toolbar_pos_v1', JSON.stringify(p)); } catch (_) {}
+            }
+        };
+
+        // Kayıtlı konumu yükle
+        try {
+            const saved = JSON.parse(localStorage.getItem('kronikler_toolbar_pos_v1') || 'null');
+            if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+                requestAnimationFrame(() => applyPos(saved.x, saved.y, false));
+            }
+        } catch (_) {}
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        const onStart = (cx, cy) => {
+            const rect = bar.getBoundingClientRect();
+            dragging = true;
+            moved = false;
+            startX = cx;
+            startY = cy;
+            origLeft = rect.left;
+            origTop = rect.top;
+        };
+        const onMove = (cx, cy) => {
+            if (!dragging) return;
+            const dx = cx - startX;
+            const dy = cy - startY;
+            if (!moved && Math.hypot(dx, dy) > 8) moved = true;
+            if (moved) applyPos(origLeft + dx, origTop + dy, false);
+        };
+        const onEnd = () => {
+            if (!dragging) return;
+            dragging = false;
+            if (moved) {
+                const rect = bar.getBoundingClientRect();
+                applyPos(rect.left, rect.top, true);
+            } else {
+                const collapsed = bar.classList.toggle('collapsed');
+                handle.textContent = collapsed ? '🛠️' : '✖';
+                const rect = bar.getBoundingClientRect();
+                requestAnimationFrame(() => applyPos(rect.left, rect.top, false));
+            }
+        };
+
+        handle.addEventListener('touchstart', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            const t = e.touches[0];
+            onStart(t.clientX, t.clientY);
+        }, { passive: false });
+        handle.addEventListener('touchmove', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            const t = e.touches[0];
+            onMove(t.clientX, t.clientY);
+        }, { passive: false });
+        handle.addEventListener('touchend', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onEnd();
+        }, { passive: false });
+
+        handle.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            onStart(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => { if (dragging) onMove(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', () => { if (dragging) onEnd(); });
+        window.addEventListener('resize', () => {
+            const rect = bar.getBoundingClientRect();
+            applyPos(rect.left, rect.top, false);
+        });
+    }
+
+    _dispatchQuickVillagerTask(villagers, taskKind) {
+        if (!villagers || villagers.length === 0) return;
+        const cx = villagers.reduce((a, u) => a + u.x, 0) / villagers.length;
+        const cz = villagers.reduce((a, u) => a + u.z, 0) / villagers.length;
+        const ids = villagers.map(u => u.netId || u.id);
+        const lf = this.game.localFaction;
+
+        if (taskKind === 'build_nearest') {
+            let best = null, bestD = Infinity;
+            for (const b of this.game.buildings) {
+                if (!b.alive || b.faction !== lf) continue;
+                if (b.completed && b.hp >= b.maxHp) continue;
+                const d = Math.hypot(b.x - cx, b.z - cz);
+                if (d < bestD) { bestD = d; best = b; }
+            }
+            if (!best) {
+                this.showNotification('Yakında yarım kalmış veya hasarlı bina yok.', 'info');
+                return;
+            }
+            this.game.dispatchCommand({ type: 'build', unitIds: ids, buildingId: best.netId || best.id });
+            this.game.vfx.spawnWaypoint(best.x, best.z, 0x38bdf8);
+            this.showNotification(`🔨 ${villagers.length} köylü → ${best.def.name} inşaatına/onarımına gönderildi!`, 'success');
+            return;
+        }
+
+        if (taskKind === 'food') {
+            const farm = this.game.buildings
+                .filter(b => b.alive && b.completed && b.faction === lf && b.def.isFarm)
+                .sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz))[0];
+            const node = this.game.findNearestResource(cx, cz, 'food', 120);
+            if (farm && (!node || Math.hypot(farm.x - cx, farm.z - cz) <= Math.hypot(node.x - cx, node.z - cz) + 8)) {
+                this.game.dispatchCommand({ type: 'farm', unitIds: ids, buildingId: farm.netId || farm.id });
+                this.game.vfx.spawnWaypoint(farm.x, farm.z, 0xfacc15);
+                this.showNotification(`🌾 ${villagers.length} köylü tarlaya gönderildi!`, 'success');
+                return;
+            }
+            if (node) {
+                const rIdx = this.game.world.resources.indexOf(node);
+                this.game.dispatchCommand({ type: 'gather', unitIds: ids, resourceIdx: rIdx });
+                this.game.vfx.spawnWaypoint(node.x, node.z, 0xfacc15);
+                this.showNotification(`🌾 ${villagers.length} köylü → ${node.name}`, 'success');
+                return;
+            }
+            this.showNotification('Yakında yiyecek kaynağı veya tarla bulunamadı.', 'warn');
+            return;
+        }
+
+        const node = this.game.findNearestResource(cx, cz, taskKind, 140);
+        if (!node) {
+            const label = taskKind === 'wood' ? 'orman' : taskKind === 'gold' ? 'altın madeni' : 'taş ocağı';
+            this.showNotification(`Yakında ${label} bulunamadı.`, 'warn');
+            return;
+        }
+        const rIdx = this.game.world.resources.indexOf(node);
+        this.game.dispatchCommand({ type: 'gather', unitIds: ids, resourceIdx: rIdx });
+        this.game.vfx.spawnWaypoint(node.x, node.z, 0xfacc15);
+        this.showNotification(`⚒️ ${villagers.length} köylü → ${node.name}`, 'success');
     }
 
     _updateScoreboardPanel(ranked) {
@@ -428,7 +639,7 @@ export class RTSUI {
         // Kaynak artışı veya üretim ilerlemesi artık menüyü SİLİP YENİDEN ÇİZMEZ (sıfır titreme, sıfır kayıp tıklama)!
         const transport = units.find(u => u.isTransport);
         const curStance = units.length > 0 ? (units[0].stance || 'aggressive') : '';
-        const sig = `${units.map(u => u.id).join(',')}|${building ? building.id + ':' + building.completed + ':' + building.townBellActive + ':' + building.garrisonedUnits.length + ':' + building.storedRelics + ':' + p.advancingAge : 'none'}|age:${p.age}|techs:${p.techs.size}|form:${this.game.currentFormation}|st:${curStance}|tr:${transport ? transport.cargoUnits.length : 0}`;
+        const sig = `${units.map(u => u.id).join(',')}|${building ? building.id + ':' + building.completed + ':' + building.townBellActive + ':' + building.garrisonedUnits.length + ':' + building.storedRelics + ':' + p.advancingAge : 'none'}|age:${p.age}|techs:${p.techs.size}|form:${this.game.currentFormation}|st:${curStance}|tr:${transport ? transport.cargoUnits.length : 0}|vtab:${this.villagerTab}`;
 
         let nextPortrait = '', nextTitle = '', nextSubtitle = '', nextStats = '';
         if (units.length === 1) {
@@ -506,10 +717,45 @@ export class RTSUI {
         this._actionAffordChecks = [];
         this.elActions.innerHTML = '';
 
-        // 1. Köylü seçiliyse -> 17 Bina İnşa Menüsü (Osmanlı Evi, Tarla, Pazar, Demirci, Manastır, Kule, Kale...)
+        // 1. Köylü seçiliyse -> Belirgin Görev Sekmeleri + Hızlı İşçi Eylemleri + 17 Bina İnşa Menüsü
         const hasVillager = units.some(u => u.type === 'villager');
         if (hasVillager) {
-            for (const bKey of BUILDABLE_LIST) {
+            const selectedVils = units.filter(u => u.type === 'villager');
+            if (this.elActionTabs) {
+                this.elActionTabs.style.display = 'flex';
+                this.elActionTabs.innerHTML = '';
+                for (const tab of VILLAGER_TABS) {
+                    const tb = document.createElement('button');
+                    tb.type = 'button';
+                    tb.className = `act-tab-btn ${this.villagerTab === tab.id ? 'active' : ''}`;
+                    tb.textContent = tab.label;
+                    tb.addEventListener('click', () => {
+                        this.villagerTab = tab.id;
+                        this.updateSelectionPanel(true);
+                    });
+                    this.elActionTabs.appendChild(tb);
+                }
+            }
+
+            if (this.villagerTab === 'tasks') {
+                const quickTasks = [
+                    { id: 'wood',          head: '🌲 Odun Kes',     sub: 'En yakın orman' },
+                    { id: 'food',          head: '🌾 Yiyecek',      sub: 'Tarla / Geyik / Çalı' },
+                    { id: 'gold',          head: '🪙 Altın Kaz',    sub: 'En yakın maden' },
+                    { id: 'stone',         head: '🪨 Taş Kaz',      sub: 'En yakın taş' },
+                    { id: 'build_nearest', head: '🔨 İnşa / Onar',  sub: 'Yarım / hasarlı bina' }
+                ];
+                for (const qt of quickTasks) {
+                    const qBtn = document.createElement('button');
+                    qBtn.className = 'cmd-btn worker-task-btn';
+                    qBtn.innerHTML = `<div class="cmd-head">${qt.head}</div><div class="cmd-cost">${qt.sub}</div>`;
+                    qBtn.addEventListener('click', () => this._dispatchQuickVillagerTask(selectedVils, qt.id));
+                    this.elActions.appendChild(qBtn);
+                }
+            }
+
+            const activeTabDef = VILLAGER_TABS.find(t => t.id === this.villagerTab) || VILLAGER_TABS[0];
+            for (const bKey of activeTabDef.buildings) {
                 const def = BUILDING_DEFS[bKey];
                 const cost = getCivBuildingCost(p.civId, bKey);
                 const locked = p.age < def.age;
@@ -526,6 +772,9 @@ export class RTSUI {
             }
             this.elActions.scrollTop = prevScroll;
             return;
+        }
+        if (this.elActionTabs) {
+            this.elActionTabs.style.display = 'none';
         }
 
         // 2. Askeri / Donanma birimleri seçiliyse -> Çıkarma, Formasyon, Savaş Duruşu ve Dur

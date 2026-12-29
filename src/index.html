@@ -52,10 +52,26 @@
         #selection-box {
             position: fixed;
             display: none;
-            border: 1.5px solid #4ade80;
-            background: rgba(74, 222, 128, 0.16);
+            border: 2px solid #4ade80;
+            background: rgba(74, 222, 128, 0.2);
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
+            border-radius: 4px;
             pointer-events: none;
-            z-index: 40;
+            z-index: 45;
+        }
+        #selection-box-label {
+            position: absolute;
+            top: -24px;
+            left: 0;
+            white-space: nowrap;
+            background: rgba(13, 18, 26, 0.92);
+            border: 1px solid #4ade80;
+            color: #bbf7d0;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            display: none;
         }
 
         #hud {
@@ -171,27 +187,63 @@
             background: linear-gradient(180deg, rgba(12, 74, 110, 0.82), rgba(15, 23, 42, 0.95));
         }
 
-        /* Tablet / Android Sağ Kenar Dokunmatik Araç Çubuğu */
+        /* Taşınabilir ve Gizlenebilir Dokunmatik Kısayol Çubuğu */
         #touch-toolbar {
             position: fixed;
-            right: max(12px, env(safe-area-inset-right));
-            top: 50%;
-            transform: translateY(-50%);
+            left: max(8px, env(safe-area-inset-left));
+            top: 96px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            padding: 6px;
-            z-index: 30;
+            align-items: center;
+            gap: 5px;
+            padding: 5px;
+            z-index: 34;
             pointer-events: auto;
+            touch-action: none;
+            transition: opacity 0.15s;
+        }
+        #touch-toolbar.collapsed {
+            padding: 3px;
+            background: rgba(13, 18, 26, 0.72);
+            border-color: rgba(154, 123, 62, 0.55);
+        }
+        #touch-toolbar.collapsed .touch-tool-items {
+            display: none;
+        }
+        .touch-toolbar-head {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        #touch-drag-handle {
+            width: 34px;
+            height: 34px;
+            border-radius: 7px;
+            background: rgba(34, 43, 58, 0.92);
+            border: 1px solid var(--border-gold);
+            color: #fde68a;
+            font-size: 15px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: none;
+        }
+        #touch-drag-handle:active { cursor: grabbing; }
+        .touch-tool-items {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
         .touch-btn {
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
             border-radius: 8px;
-            background: rgba(25, 33, 46, 0.92);
+            background: rgba(25, 33, 46, 0.94);
             border: 1.5px solid var(--border-soft);
             color: var(--text-main);
-            font-size: 18px;
+            font-size: 17px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -200,6 +252,73 @@
         .touch-btn.active-mode {
             border-color: #4ade80;
             background: rgba(22, 101, 52, 0.9);
+        }
+
+        /* Mobil Üst Hızlı Çubuk & Aksiyon Sekmeleri */
+        #mobile-quick-bar {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 6px;
+            pointer-events: auto;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        #mobile-quick-bar::-webkit-scrollbar { display: none; }
+        #action-pane {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-height: 0;
+        }
+        #action-tabs {
+            display: none;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 1px;
+        }
+        #action-tabs::-webkit-scrollbar { display: none; }
+        .act-tab-btn {
+            background: rgba(30, 41, 59, 0.92);
+            color: #cbd5e1;
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .act-tab-btn.active {
+            background: linear-gradient(180deg, rgba(180, 83, 9, 0.88), rgba(120, 53, 15, 0.95));
+            border-color: #facc15;
+            color: #fef9c3;
+        }
+        .cmd-btn.worker-task-btn {
+            border-color: #34d399;
+            background: linear-gradient(180deg, rgba(6, 95, 70, 0.88), rgba(6, 78, 59, 0.95));
+        }
+        .cmd-btn.worker-task-btn .cmd-cost {
+            color: #a7f3d0;
+        }
+        #hud-card-actions {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+        }
+        #btn-minimap-close {
+            display: none;
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            z-index: 2;
         }
 
         #fps-val {
@@ -1153,15 +1272,83 @@
         }
 
         @media (max-width: 900px) {
-            #hud { padding: 6px; }
-            #top-bar { gap: 8px; padding: 6px 10px; font-size: 12px; }
-            #top-controls { gap: 4px; padding: 4px 6px; }
-            .mini-btn { padding: 4px 7px; font-size: 11px; }
-            #left-hud { min-width: auto; max-width: calc(100vw - 148px); min-height: 124px; padding: 8px; flex-direction: column; gap: 6px; }
-            #selection-card { width: 100%; border-right: none; border-bottom: 1px solid var(--border-soft); padding-right: 0; padding-bottom: 6px; }
-            #action-buttons { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); max-height: 110px; }
-            #minimap-canvas { width: 116px; height: 116px; }
-            .touch-btn { width: 40px; height: 40px; font-size: 16px; }
+            #hud { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+            #top-row { gap: 5px; }
+            #top-bar { gap: 6px 10px; padding: 5px 8px; font-size: 11.5px; width: 100%; justify-content: space-between; }
+            #top-bar .res-label { display: none; }
+            #top-controls { display: none; gap: 5px; padding: 6px; width: 100%; flex-wrap: wrap; }
+            #top-controls.mobile-open { display: flex; }
+            #mobile-quick-bar { display: flex; width: 100%; }
+            .mini-btn { padding: 5px 8px; font-size: 11.5px; }
+            #bottom-row { width: 100%; gap: 6px; align-items: flex-end; }
+            #left-hud {
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+                height: auto;
+                min-height: 0;
+                max-height: 43vh;
+                padding: 8px 9px;
+                flex-direction: column;
+                gap: 7px;
+            }
+            #left-hud.hud-expanded {
+                max-height: 62vh;
+            }
+            #selection-card {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-soft);
+                padding-right: 0;
+                padding-bottom: 6px;
+                gap: 4px;
+            }
+            #selection-portrait { width: 38px; height: 38px; font-size: 21px; }
+            #selection-title { font-size: 13.5px; }
+            #selection-subtitle { font-size: 11px; }
+            #selection-stats { font-size: 10.5px; }
+            #hud-card-actions { display: flex; }
+            #action-buttons {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+                max-height: 24vh;
+                padding-right: 2px;
+            }
+            #left-hud.hud-expanded #action-buttons {
+                max-height: 42vh;
+            }
+            .cmd-btn {
+                padding: 8px 7px;
+                min-height: 48px;
+                border-width: 1.5px;
+                border-radius: 7px;
+            }
+            .cmd-head { font-size: 12px; }
+            .cmd-cost { font-size: 10.5px; margin-top: 3px; }
+            #minimap-panel {
+                display: none;
+                position: fixed;
+                top: max(104px, calc(env(safe-area-inset-top) + 96px));
+                right: max(8px, env(safe-area-inset-right));
+                z-index: 36;
+                padding: 6px;
+            }
+            #minimap-panel.mobile-open { display: flex; }
+            #btn-minimap-close { display: inline-block; }
+            #minimap-canvas { width: 150px; height: 150px; }
+            .minimap-caption { font-size: 9.5px; }
+            #mp-scoreboard { right: 8px; top: 104px; width: min(260px, 88vw); }
+            #mp-chat-panel { bottom: 45vh; left: 8px; width: calc(100vw - 16px); }
+        }
+        @media (max-width: 900px) and (orientation: landscape) {
+            #left-hud { max-width: calc(100vw - 156px); max-height: 42vh; }
+            #action-buttons { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); max-height: 22vh; }
+            #minimap-panel {
+                display: flex;
+                position: static;
+            }
+            #btn-minimap-close { display: none; }
+            #minimap-canvas { width: 122px; height: 122px; }
         }
     </style>
 
@@ -1306,21 +1493,29 @@
         </div>
     </div>
     <div id="canvas-container"></div>
-    <div id="selection-box"></div>
+    <div id="selection-box"><span id="selection-box-label">🟦 Çoklu Seçim</span></div>
 
     <div id="hud">
-        <div id="top-stack" style="position:relative; display:flex; flex-direction:column; pointer-events:none;">
+        <div id="top-stack" style="position:relative; display:flex; flex-direction:column; gap:4px; pointer-events:none;">
             <div id="top-row">
                 <div id="top-bar" class="panel">
-                    <div class="res-item">🪵 Odun: <span id="wood-val">300</span></div>
-                    <div class="res-item">🌾 Yiyecek: <span id="food-val">300</span></div>
-                    <div class="res-item">🪙 Altın: <span id="gold-val">150</span></div>
-                    <div class="res-item">🪨 Taş: <span id="stone-val">100</span></div>
-                    <div class="res-item">👥 Nüfus: <span id="pop-val">5/13</span></div>
+                    <div class="res-item">🪵<span class="res-label"> Odun:</span> <span id="wood-val">300</span></div>
+                    <div class="res-item">🌾<span class="res-label"> Yiyecek:</span> <span id="food-val">300</span></div>
+                    <div class="res-item">🪙<span class="res-label"> Altın:</span> <span id="gold-val">150</span></div>
+                    <div class="res-item">🪨<span class="res-label"> Taş:</span> <span id="stone-val">100</span></div>
+                    <div class="res-item">👥<span class="res-label"> Nüfus:</span> <span id="pop-val">5/13</span></div>
                     <div class="res-item age-badge">🏰 <span id="age-val">Karanlık Çağ</span></div>
                     <div class="res-item treaty-badge" id="treaty-badge" title="Barış süresi boyunca düşman saldırmaz">🕊️ <span id="treaty-val">05:00</span></div>
                     <div class="res-item" title="Krallık Skoru">🏆 <span id="score-val">🔵0 vs 🔴0</span></div>
                     <div class="res-item"><span id="clock-val">☀️ 12:00</span></div>
+                </div>
+
+                <div id="mobile-quick-bar" class="panel">
+                    <button id="btn-m-idle" type="button" class="mini-btn" title="Boş Köylü Seç">💤 <span id="m-idle-cnt">0</span></button>
+                    <button id="btn-m-army" type="button" class="mini-btn" title="Orduyu Seç">⚔️ Ordu</button>
+                    <button id="btn-m-tc" type="button" class="mini-btn" title="Şehir Merkezine Git">🏛️ Merkez</button>
+                    <button id="btn-m-map" type="button" class="mini-btn" title="Mini Haritayı Aç/Kapat">🗺️ Harita</button>
+                    <button id="btn-m-menu" type="button" class="mini-btn" title="Oyun Kontrolleri (Hız, Ses, Menü...)">⚙️ Menü</button>
                 </div>
 
                 <div id="top-controls" class="panel">
@@ -1363,13 +1558,18 @@
             </div>
         </div>
 
-        <div id="touch-toolbar" class="panel" title="Tablet / Android Dokunmatik Araçları">
-            <button id="btn-touch-fs" class="touch-btn" title="Tam Ekran Aç/Kapat">⛶</button>
-            <button id="btn-touch-box" class="touch-btn" title="Çoklu Kutu Seçimi (Sürükle)">🟦</button>
-            <button id="btn-touch-rot" class="touch-btn" title="Kamerayı 45° Döndür">🔄</button>
-            <button id="btn-touch-zin" class="touch-btn" title="Yakınlaş">➕</button>
-            <button id="btn-touch-zout" class="touch-btn" title="Uzaklaş">➖</button>
-            <button id="btn-touch-cancel" class="touch-btn" title="İptal / Seçimi Temizle">❌</button>
+        <div id="touch-toolbar" class="panel collapsed" title="Taşınabilir Dokunmatik Kısayollar (Basılı tutup sürükleyebilirsin)">
+            <div class="touch-toolbar-head">
+                <button id="touch-drag-handle" type="button" title="Dokun: Aç/Kapat • Basılı Tut & Sürükle: Yeri Değiştir">🛠️</button>
+            </div>
+            <div class="touch-tool-items">
+                <button id="btn-touch-fs" class="touch-btn" title="Tam Ekran Aç/Kapat">⛶</button>
+                <button id="btn-touch-box" class="touch-btn" title="Çoklu Kutu Seçimi (Haritada basılı tutup sürükleyerek de seçebilirsin!)">🟦</button>
+                <button id="btn-touch-rot" class="touch-btn" title="Kamerayı 45° Döndür">🔄</button>
+                <button id="btn-touch-zin" class="touch-btn" title="Yakınlaş">➕</button>
+                <button id="btn-touch-zout" class="touch-btn" title="Uzaklaş">➖</button>
+                <button id="btn-touch-cancel" class="touch-btn" title="İptal / Seçimi Temizle">❌</button>
+            </div>
         </div>
 
         <div id="bottom-row">
@@ -1377,20 +1577,28 @@
                 <div id="selection-card">
                     <div class="sel-header">
                         <div id="selection-portrait">👑</div>
-                        <div>
+                        <div style="min-width:0; flex:1;">
                             <div id="selection-title">Mavi Krallık</div>
                             <div id="selection-subtitle">Birim veya bina seçin</div>
+                        </div>
+                        <div id="hud-card-actions">
+                            <button id="btn-hud-expand" type="button" class="mini-btn" style="padding:4px 8px;font-size:11px;" title="Görev & İnşa Menüsünü Genişlet/Küçült">▲ Genişlet</button>
+                            <button id="btn-hud-clear" type="button" class="mini-btn" style="padding:4px 7px;font-size:11px;" title="Seçimi Temizle">✖</button>
                         </div>
                     </div>
                     <div id="selection-stats"></div>
                     <div id="production-queue"></div>
                 </div>
-                <div id="action-buttons"></div>
+                <div id="action-pane">
+                    <div id="action-tabs"></div>
+                    <div id="action-buttons"></div>
+                </div>
             </div>
 
             <div id="minimap-panel" class="panel">
+                <button id="btn-minimap-close" type="button" class="mini-btn">✖</button>
                 <canvas id="minimap-canvas" width="176" height="176"></canvas>
-                <div class="minimap-caption">Sol Tık: Kamera • Sağ Tık: Hareket</div>
+                <div class="minimap-caption">Dokun: Kamera • Basılı Tut+Sürükle: Çoklu Seçim</div>
             </div>
         </div>
     </div>
